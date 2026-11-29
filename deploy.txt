@@ -535,7 +535,7 @@ az webapp log tail --name funITclub
 #   1. 先生のアカウントをお知らせのスペースのメンバー（できれば管理者）にする
 #   2. App Service の設定 CLUB_CHAT_SPACE に、スペースを開いたときの URL を入れる（平文でよい）
 #        az webapp config appsettings set --name funITclub --settings \
-#          CLUB_CHAT_SPACE="https://chat.google.com/room/AAQAjW7PaRU"
+#          CLUB_CHAT_SPACE="https://chat.google.com/room/<スペースの ID>"
 #      空にすると追加しない（申し込みの画面の案内からも消える）
 #   追加に失敗すると、事務局に「参加申し込み（手作業が必要）」の通知（アドレス入り）と ERROR 通知が届く。
 #   申込者には知らせない（招待は届いているので）。手でスペースに追加する。

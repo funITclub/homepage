@@ -26,7 +26,7 @@ NO_INVITE = dict(CLUB_CLASSROOM_COURSE='', CLUB_CHAT_SPACE='')
 INVITE = dict(
     CLUB_CLASSROOM_COURSE='987654321098', CLUB_CHAT_SPACE='', GOOGLE_OAUTH_CLIENT_ID='google-client',
     GOOGLE_OAUTH_CLIENT_SECRET='google-secret', GOOGLE_OAUTH_REFRESH_TOKEN='staff-refresh')
-CLUB_CHAT = dict(INVITE, CLUB_CHAT_SPACE='https://chat.google.com/room/AAQAjW7PaRU?cls=7')
+CLUB_CHAT = dict(INVITE, CLUB_CHAT_SPACE='https://chat.google.com/room/AAAAnews123?cls=7')
 
 
 @override_settings(**NO_INVITE)
@@ -292,7 +292,7 @@ class ClubChatTests(TestCase):
         with self.assertLogs('home', level='INFO') as logs:
             chat = self.post()
         # URL で設定しても spaces/<ID> にして渡す
-        chat.assert_called_once_with('spaces/AAQAjW7PaRU', self.EMAIL)
+        chat.assert_called_once_with('spaces/AAAAnews123', self.EMAIL)
         # 追加できたら何も送らない（招待できたときと同じ）
         self.assertEqual(len(mail.outbox), 0)
         self.assertIn('Chat スペースに追加しました', '\n'.join(logs.output))
