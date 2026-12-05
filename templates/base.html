@@ -23,7 +23,10 @@
 
 <header class="site-header">
     <div class="container header-inner">
-        <a class="brand" href="{% url 'home:index' %}">fun IT club</a>
+        <div class="brand-wrap">
+            <a class="brand" href="{% url 'home:index' %}">fun IT club</a>
+            <span class="brand-sub">佛教大学 通信教育課程 課外活動団体</span>
+        </div>
         <nav class="site-nav">
             <a href="{% url 'home:index' %}" {% if nav == 'top' %}class="is-active"{% endif %}>TOP</a>
             <a href="{% url 'home:wg_list' %}" {% if nav == 'wg' %}class="is-active"{% endif %}>WG一覧</a>
@@ -33,16 +36,15 @@
     </div>
 </header>
 
-<main>
+{# 白地にしたいページは main_class に page-white を入れる（参加するなど） #}
+<main{% block main_class %}{% endblock %}>
     {% block contents %}{% endblock %}
 </main>
 
 <footer class="site-footer">
     <div class="container footer-inner">
-        <span>fun IT club — 佛教大学 通信教育課程 課外活動団体</span>
         <span>お問い合わせ: <a href="mailto:{{ public_contact }}">{{ public_contact }}</a></span>
         <span>&copy; {% now "Y" %} fun IT club</span>
-        {% include "_site_license.html" %}
     </div>
 </footer>
 

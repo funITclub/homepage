@@ -106,6 +106,20 @@ a:hover {
     text-decoration: none;
 }
 
+/* 団体名の下に添える所属。TOP から外してヘッダーに置いた */
+.brand-wrap {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+}
+
+.brand-sub {
+    font-size: .74rem;
+    color: var(--muted);
+    letter-spacing: .04em;
+}
+
 .site-nav {
     display: flex;
     gap: 4px;
@@ -266,40 +280,82 @@ a:hover {
 
 /* ---------- TOP：ヒーロー ---------- */
 
+/* 青空と雲の面（static/img/hero-sky.svg）に、ビデオ通話する 2 人の絵（hero-pair.webp、背景は透過）を並べる。
+ * ネイビーの地の中で、ここだけ明るい面になるので、文字は濃い色に替える。 */
 .hero {
     display: grid;
-    grid-template-columns: 1.4fr 1fr;
-    gap: 44px;
-    padding: 56px 0 40px;
-    align-items: start;
+    /* 左は見出しの幅だけ取り、残りを横長の絵に回す */
+    grid-template-columns: auto 1fr;
+    /* 1段目に見出しとお茶会のカード、2段目（下部）に問題集のリンク。絵は右で2段ぶん使う */
+    grid-template-rows: 1fr auto;
+    gap: 0 24px;
+    margin-top: 32px;
+    padding: 56px 48px 0;
+    min-height: 420px;
+    align-items: center;
+    border-radius: var(--radius);
+    /* 絵は下端に合わせて原寸の高さで置く（cover だと狭い画面で雲が巨大になる）。
+     * 絵の空は上に長めに描いてあるので、縦に長くなっても継ぎ目は出ない */
+    background: #3E9BB4 url("../img/hero-sky.svg") center bottom / auto 900px no-repeat;
+    color: var(--ink);
 }
 
-.hero-eyebrow {
-    font-family: var(--mono);
-    font-size: .78rem;
-    letter-spacing: .05em;
-    color: var(--accent);
-    margin: 0 0 18px;
+/* 見出しとお茶会のカードの塊。上下の真ん中から、本文の1行ぶん（行の高さ 1.8）上げる */
+.hero-text {
+    grid-column: 1;
+    grid-row: 1;
+    position: relative;
+    top: -1.8em;
+}
+
+/* 問題集のリンク。ヒーローの下部（左下）に置く */
+.hero-bottom {
+    grid-column: 1;
+    grid-row: 2;
+    padding-bottom: 28px;
+}
+
+.hero-bottom .hero-link {
+    margin-top: 0;
+}
+
+/* 見出しの文字だけ、さらに本文の半行ぶん上げる（本文 .92rem × 行の高さ 1.8 ÷ 2）。
+ * 下のお茶会のカードは動かさない */
+.hero-text h1 {
+    position: relative;
+    top: calc(-.92rem * 1.8 / 2);
+}
+
+/* お茶会のカードは上げない。見出しを上げたぶん、見出しとのあいだが少し空く */
+
+.hero-art {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: end;
+    justify-self: end;
+    width: calc(100% + 48px);
+    max-width: 780px;
+    /* 背景が透過の絵なので、右の余白（.hero の padding）まで伸ばして大きく見せる */
+    margin-right: -48px;
+}
+
+.hero-art img {
+    display: block;
+    width: 100%;
+    height: auto;
 }
 
 .hero h1 {
-    margin: 0 0 22px;
+    margin: 0 0 20px;
     font-size: 2.7rem;
     line-height: 1.4;
     font-weight: 700;
     letter-spacing: .02em;
 }
 
+/* 空の上で読める濃いオレンジ（大きい文字で 3:1 以上） */
 .hero h1 .accent {
-    color: var(--accent);
-}
-
-.hero-lead {
-    margin: 0;
-    color: var(--muted);
-    font-size: .95rem;
-    line-height: 2;
-    max-width: 34em;
+    color: #8E2B10;
 }
 
 .hero-link {
@@ -308,14 +364,15 @@ a:hover {
     align-items: center;
     gap: 8px 10px;
     margin-top: 20px;
-    color: var(--accent);
+    color: var(--ink);
     font-size: 1.25rem;
     font-weight: 700;
 }
 
 .hero-link .badge {
     font-size: .85rem;
-    border-color: var(--peach);
+    background: var(--navy);
+    border-color: var(--navy);
     color: var(--peach);
     animation: hero-link-blink 1.6s ease-in-out infinite;
 }
@@ -333,44 +390,97 @@ a:hover {
     }
 }
 
+/* お茶会の案内。見出しの下に、白いカードで置く */
+.hero-sublink {
+    display: block;
+    width: fit-content;
+    padding: 14px 28px;
+    background: var(--card);
+    color: var(--ink);
+    border-radius: var(--radius);
+    box-shadow: 0 2px 10px rgba(0, 30, 60, .18);
+    font-size: 1.1rem;
+    font-weight: 700;
+    transition: box-shadow .15s, transform .15s;
+    /* 右上の吹き出しの位置の基準 */
+    position: relative;
+}
+
+/* お茶会のカードの右上の吹き出し。押せることを知らせる。カードの角から少しはみ出させる */
+.hero-sublink-bubble {
+    position: absolute;
+    top: -16px;
+    right: -18px;
+    padding: 3px 11px;
+    background: #FFF3B0;  /* 薄い黄色。文字は紺にして読みやすくする */
+    color: var(--navy);
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    line-height: 1.5;
+    box-shadow: 0 2px 6px rgba(0, 30, 60, .25);
+    animation: hero-bubble-bob 2.4s ease-in-out infinite;
+}
+
+/* 吹き出しのしっぽ。左下からカードを指す */
+.hero-sublink-bubble::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    bottom: -6px;
+    border-width: 7px 5px 0 5px;
+    border-style: solid;
+    border-color: #FFF3B0 transparent transparent transparent;
+    transform: skewX(20deg);
+}
+
+@keyframes hero-bubble-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-sublink-bubble {
+        animation: none;
+    }
+}
+
+/* お茶会のカードの題と、その下の誘いの文 */
+.hero-sublink-title {
+    display: block;
+}
+
+.hero-sublink-text {
+    display: block;
+    margin-top: 4px;
+    font-size: .84rem;
+    font-weight: 400;
+    line-height: 1.7;
+    color: var(--ink-2);
+}
+
+/* 「、」のところで2行に分ける（カードが横に広がって絵が小さくならないように） */
+.hero-sublink-text > span {
+    display: block;
+}
+
+/* 狭い画面で折り返すときも、ひとまとまりのまま次の行に送る */
+.hero-sublink-text .nowrap {
+    display: inline-block;
+}
+
+.hero-sublink:hover {
+    color: var(--ink);
+    text-decoration: none;
+    box-shadow: 0 4px 16px rgba(0, 30, 60, .28);
+    transform: translateY(-1px);
+}
+
 /* 狭い画面で折り返すときも、矢印だけが次の行に落ちないようにする */
 .hero-link-text {
     white-space: nowrap;
-}
-
-.stats {
-    display: grid;
-    gap: 12px;
-}
-
-.stat {
-    background: var(--card);
-    border-radius: var(--radius);
-    padding: 14px 18px;
-}
-
-.stat-num {
-    font-family: var(--mono);
-    font-size: 1.9rem;
-    font-weight: 700;
-    line-height: 1.25;
-    color: var(--accent-ink);
-    word-spacing: -.3em;
-}
-
-.stat-num-version {
-    font-size: .6em;
-}
-
-.stat-label a {
-    color: inherit;
-    text-decoration: none;
-}
-
-.stat-label {
-    font-size: .78rem;
-    color: var(--ink-2);
-    line-height: 1.6;
 }
 
 /* ---------- お知らせ（TOP・一覧） ----------
@@ -423,6 +533,14 @@ a:hover {
 .news-empty .news-text {
     grid-column: 1 / -1;
     color: var(--ink-2);
+}
+
+/* サイトのライセンス。トップイメージの下に、1行（行の高さ 1.8 ぶん）あけて小さく置く */
+.site-license {
+    margin: 1.8em 0 0;
+    font-size: .84rem;
+    /* 紺の地なので、見出しのラベルと同じ明るい灰色にする */
+    color: var(--muted);
 }
 
 /* ---------- WG一覧 ---------- */
@@ -610,32 +728,194 @@ a:hover {
     line-height: 1.6;
 }
 
-/* 参加案内の右カラム。申し込みカードの下に問い合わせ先を置く */
+/* 参加するのページ。活動紹介・活動方法・参加の案内を、詰めた余白で続ける */
 
-.join-side {
-    display: grid;
-    gap: 20px;
-    align-content: start;
+.join-page .join-block {
+    padding: 28px 0 0;
 }
 
-.cta {
-    background: var(--card);
-    border-radius: var(--radius);
-    padding: 36px 30px;
+.join-page .tools-note {
+    max-width: 46em;
 }
 
-.cta h2 {
-    margin: 0 0 18px;
-    color: var(--ink);
-    font-size: 1.6rem;
+.page-white .tools-note {
+    color: var(--ink-2);
+}
+
+/* 活動紹介のカードは内側の余白を詰める */
+.join-page .about-flow .card {
+    padding: 16px 20px;
+}
+
+.join-page .about-no {
+    font-size: 1.2rem;
+    margin-bottom: 2px;
+}
+
+.join-page .about-flow h2 {
+    margin-bottom: 6px;
+}
+
+/* 活動方法のツールは横一列に並べる */
+.join-page .tools {
+    grid-template-columns: repeat(4, 1fr);
+    max-width: none;
+}
+
+.join-page .join {
+    padding: 36px 0 28px;
+    gap: 32px;
+}
+
+/* 活動紹介・活動方法・こんな方におすすめ の見出しは同じ形にする */
+.page-white .join-heading {
+    margin: 0 0 14px;
+    color: var(--accent-ink);
+    font-size: 1.2rem;
+    font-weight: 700;
     line-height: 1.5;
 }
 
-.cta p {
-    margin: 0 0 24px;
+.join-page .check-list {
+    margin-bottom: 0;
+}
+
+.page-white .check-list li::before {
+    color: var(--accent-ink);
+}
+
+/* 申し込みボタンは、おすすめの一覧の横で上下の真ん中に置く */
+.join-page .join-side {
+    align-self: center;
+}
+
+/* お問い合わせはページの最下部。参加の案内のすぐ下に続ける */
+.join-page .join-contact {
+    padding: 0 0 44px;
+}
+
+.join-page .notice {
+    padding: 16px 20px;
+}
+
+/* 参加するのページの字の大きさは4段にそろえる。
+ *   見出し（活動紹介・活動方法・こんな方におすすめ）    1.2rem 太字
+ *   小見出し（カードの題・ツール名）                    1rem 太字
+ *   本文（カードの説明・活動方法の説明・おすすめ・お問い合わせ・ツールの役割） .84rem
+ *   ラベル（お問い合わせの題）                          .8rem 等幅 */
+
+.join-page .about-flow h2,
+.join-page .tool-name {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+.join-page .about-flow p:not(.about-no),
+.join-page .tools-note,
+.join-page .check-list li,
+.join-page .notice p:not(.notice-title),
+.join-page .tool-role {
+    font-size: .84rem;
+    line-height: 1.8;
+}
+
+.join-page .notice-title {
+    font-size: .8rem;
+}
+
+/* ---------- お茶会（/tea/） ---------- */
+/* 参加するのページと同じホワイト基調。字の大きさも同じ段（本文 .84rem）にそろえる */
+
+.tea-page .section {
+    padding: 28px 0 44px;
+}
+
+.tea-lead,
+.tea-help {
+    margin: 0 0 18px;
+    font-size: .84rem;
+    line-height: 1.8;
+    max-width: 46em;
+}
+
+.tea-info {
+    display: grid;
+    grid-template-columns: 5em 1fr;
+    gap: 6px 16px;
+    max-width: 40em;
+    margin: 0 0 22px;
+    padding: 16px 20px;
+    font-size: .84rem;
+    line-height: 1.8;
+}
+
+.tea-info dt {
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.tea-info dd {
+    margin: 0;
+}
+
+.tea-next {
+    display: block;
+}
+
+.tea-open,
+.tea-back {
+    display: inline-block;
+    min-width: 240px;
+    margin-bottom: 10px;
+}
+
+.tea-dialog {
+    width: min(30rem, calc(100vw - 32px));
+    padding: 24px 26px;
+    border: none;
+    border-radius: var(--radius);
     color: var(--ink-2);
-    font-size: .9rem;
-    line-height: 2;
+    box-shadow: 0 8px 32px rgba(0, 30, 60, .35);
+}
+
+.tea-dialog::backdrop {
+    background: rgba(0, 30, 60, .55);
+}
+
+.tea-dialog-title {
+    margin: 0 0 8px;
+    color: var(--ink);
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.tea-dialog-lead {
+    margin: 0 0 16px;
+    font-size: .84rem;
+    line-height: 1.8;
+}
+
+.tea-dialog .form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.tea-dialog .form-actions .btn {
+    flex: 1;
+}
+
+.tea-dialog .btn-lg {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #FFFFFF;
+}
+
+.tea-dialog .btn-ghost {
+    background: #FFFFFF;
+    border-color: var(--line-ink);
+    color: var(--ink-2);
 }
 
 /* ---------- 作成中 ---------- */
@@ -742,6 +1022,82 @@ a:hover {
     .guide-item {
         grid-template-columns: 1fr;
         gap: 10px;
+    }
+}
+
+/* ---------- 白地のページ（main.page-white。参加するなど） ---------- */
+/* ネイビーの地の上での色（淡色の文字・白いカード・紺の掲示）を、白地で読める色に置き換える */
+
+main.page-white {
+    background: #FFFFFF;
+    color: var(--ink-2);
+}
+
+.page-white .section-label {
+    color: var(--ink-2);
+}
+
+/* カード・ツールの面は、白地に沈まないよう、ごく淡い青灰色にする */
+.page-white .card,
+.page-white .tool {
+    background: #F2F6FA;
+    border: 1px solid #DCE6EF;
+}
+
+.page-white .btn-lg {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #FFFFFF;
+}
+
+.page-white .notice {
+    background: #F2F6FA;
+    border-left-color: var(--accent-ink);
+}
+
+.page-white .notice-title {
+    color: var(--accent-ink);
+}
+
+.page-white .notice p:not(.notice-title) {
+    color: var(--ink-2);
+}
+
+/* ---------- 活動紹介（参加するのページの頭） ---------- */
+
+.about-flow {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.about-no {
+    margin: 0 0 6px;
+    font-family: var(--mono);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent-ink);
+}
+
+.about-flow h2 {
+    margin: 0 0 10px;
+    font-size: 1rem;
+    color: var(--ink);
+}
+
+.about-flow p:not(.about-no) {
+    margin: 0;
+    font-size: .84rem;
+    line-height: 1.8;
+    color: var(--ink-2);
+}
+
+@media (max-width: 720px) {
+    .about-flow {
+        grid-template-columns: 1fr;
     }
 }
 
@@ -1289,18 +1645,66 @@ a.visitors-hero:hover {
     color: var(--muted);
 }
 
-.footer-license {
+/* WG のアプリ（countdown）はフッターにライセンスを置く。1行ぶんの幅を取る */
+.footer-inner .site-license {
     flex-basis: 100%;
+    margin: 0;
+    font-size: inherit;
+    color: inherit;
 }
 
 /* ---------- レスポンシブ ---------- */
 
 @media (max-width: 900px) {
+    .join-page .tools {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
     .hero,
     .join,
     .apply {
         grid-template-columns: 1fr;
         gap: 32px;
+    }
+
+    .hero {
+        min-height: 0;
+        padding: 36px 24px 0;
+        grid-template-rows: none;
+    }
+
+    /* 縦に並ぶときは上に寄っているので、上げない */
+    .hero-text,
+    .hero-text h1 {
+        top: 0;
+    }
+
+    /* 縦に並ぶときは、見出し → お茶会のカード → 問題集のリンク → 絵 の順 */
+    .hero-text,
+    .hero-bottom,
+    .hero-art {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    .hero-bottom {
+        padding-bottom: 0;
+    }
+
+    /* 狭い画面でも誘いの文が1行ずつに収まるよう、カードの余白と字を少し詰める */
+    .hero-sublink {
+        padding: 14px 20px;
+    }
+
+    .hero-sublink-text {
+        font-size: .8rem;
+    }
+
+    .hero-art {
+        justify-self: center;
+        width: 100%;
+        max-width: 600px;
+        margin-right: 0;
     }
 
     .grid-3 {
@@ -1311,9 +1715,6 @@ a.visitors-hero:hover {
         font-size: 2.1rem;
     }
 
-    .stats {
-        grid-template-columns: repeat(3, 1fr);
-    }
 }
 
 @media (max-width: 640px) {
@@ -1333,17 +1734,14 @@ a.visitors-hero:hover {
         margin-left: -12px; /* リンクの内側余白ぶんを戻し、ブランド名と左端を揃える */
     }
 
-    .stats {
-        grid-template-columns: 1fr;
-    }
-
     /* 日付の下に本文（＋文末のバッジ）を回す */
     .news-item {
         grid-template-columns: 1fr;
         row-gap: 2px;
     }
 
-    .tools {
+    .tools,
+    .join-page .tools {
         grid-template-columns: 1fr;
     }
 

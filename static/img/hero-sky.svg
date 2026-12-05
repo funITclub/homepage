@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -380 1200 900" preserveAspectRatio="xMidYMax slice">
+  <!-- TOP のヒーローの背景。色鉛筆と水彩で塗ったような、ざらっとした青空と雲、遠くの丘。
+       文字が載る左上は雲を置かずに空けてある。
+       狭い画面ではヒーローが縦に長くなるので、空だけ上に 380 伸ばしてある（下端に合わせて置く） -->
+  <defs>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="-380" x2="0" y2="520">
+      <stop offset="0" stop-color="#3E9BB4"/>
+      <stop offset=".42" stop-color="#3E9BB4"/>
+      <stop offset=".77" stop-color="#6DBBC6"/>
+      <stop offset="1" stop-color="#A9D8D6"/>
+    </linearGradient>
+    <!-- 紙と色鉛筆のざらつき：ノイズの濃淡を塗りに掛け合わせる -->
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="7" result="n"/>
+      <feColorMatrix in="n" type="matrix" values=".33 .33 .33 0 0  .33 .33 .33 0 0  .33 .33 .33 0 0  0 0 0 0 1" result="g"/>
+      <feComposite in="SourceGraphic" in2="g" operator="arithmetic" k1="1" k2=".55" k3="0" k4="0"/>
+    </filter>
+    <!-- 雲のふちを手描きのように揺らす -->
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="2" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="10" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="11" result="n"/>
+      <feColorMatrix in="n" type="matrix" values=".33 .33 .33 0 0  .33 .33 .33 0 0  .33 .33 .33 0 0  0 0 0 0 1" result="g"/>
+      <feComposite in="d" in2="g" operator="arithmetic" k1=".7" k2=".7" k3="0" k4="0"/>
+    </filter>
+  </defs>
+
+  <rect y="-380" width="1200" height="900" fill="url(#sky)" filter="url(#grain)"/>
+
+  <!-- 雲。下側にうすい灰青の影 -->
+  <g filter="url(#wobble)">
+    <g fill="#C9DEE0">
+      <ellipse cx="980" cy="250" rx="230" ry="62"/><circle cx="880" cy="214" r="62"/><circle cx="980" cy="170" r="92"/>
+      <circle cx="1090" cy="200" r="72"/><circle cx="1050" cy="120" r="58"/>
+      <ellipse cx="560" cy="150" rx="90" ry="24"/><circle cx="545" cy="132" r="30"/><circle cx="590" cy="126" r="34"/>
+      <ellipse cx="300" cy="372" rx="120" ry="28"/><circle cx="270" cy="352" r="36"/><circle cx="330" cy="342" r="44"/>
+    </g>
+    <g fill="#FFFDF7">
+      <ellipse cx="975" cy="238" rx="220" ry="54"/><circle cx="875" cy="204" r="56"/><circle cx="975" cy="160" r="86"/>
+      <circle cx="1084" cy="190" r="66"/><circle cx="1044" cy="110" r="52"/>
+      <ellipse cx="556" cy="144" rx="84" ry="20"/><circle cx="542" cy="127" r="26"/><circle cx="586" cy="120" r="30"/>
+      <ellipse cx="296" cy="364" rx="112" ry="23"/><circle cx="268" cy="346" r="32"/><circle cx="328" cy="335" r="40"/>
+    </g>
+  </g>
+
+  <!-- 遠くの丘と手前の草はら。線はやや揺らした細い焦げ茶 -->
+  <g filter="url(#wobble)">
+    <path d="M0 486 Q 120 466 250 476 Q 380 458 520 474 Q 700 462 860 476 Q 1020 456 1200 470 L1200 520 L0 520 Z"
+          fill="#9DBE8C" stroke="#4A3B34" stroke-width="2"/>
+    <path d="M0 506 Q 300 492 620 500 Q 900 506 1200 494 L1200 520 L0 520 Z"
+          fill="#6E9F5C" stroke="#4A3B34" stroke-width="2"/>
+  </g>
+</svg>

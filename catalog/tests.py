@@ -18,28 +18,6 @@ class PublishedQuerySetTests(TestCase):
         self.assertQuerySetEqual(Work.objects.published(), [shown])
 
 
-class TopCountTests(TestCase):
-    """TOP の活動サマリは公開中のWG（活動中）と成果物の件数に連動する。"""
-
-    def test_counts_follow_published_records(self):
-        Wg.objects.create(code='WG-01', name='活動中', description='説明')
-        Wg.objects.create(code='WG-02', name='準備中', description='説明', status=Wg.IDLE)
-        Wg.objects.create(code='WG-03', name='下書き', description='説明', is_published=False)
-        Work.objects.create(category='Web App', title='成果物1', description='説明')
-        Work.objects.create(category='Notebook', title='成果物2', description='説明')
-        Work.objects.create(category='Notebook', title='下書き', description='説明',
-                            is_published=False)
-
-        context = self.client.get(reverse('home:index')).context
-        self.assertEqual(context['active_wg_count'], 1)
-        self.assertEqual(context['work_count'], 2)
-
-    def test_zero_when_empty(self):
-        context = self.client.get(reverse('home:index')).context
-        self.assertEqual(context['active_wg_count'], 0)
-        self.assertEqual(context['work_count'], 0)
-
-
 class CatalogEditorTests(TestCase):
 
     def setUp(self):

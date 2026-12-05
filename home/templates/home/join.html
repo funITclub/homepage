@@ -2,67 +2,96 @@
 
 {% block title %}参加する — fun IT club{% endblock %}
 
+{# このページはホワイト基調。ヘッダーとフッターはほかのページと同じネイビー。 #}
+{% block main_class %} class="page-white"{% endblock %}
+
 {% block contents %}
-<div class="container">
+<div class="container join-page">
+
+    {% comment %}
+    上から、活動紹介（3枚のカード）→ 活動方法（使うツール）→ 参加の案内（おすすめ・申し込みボタン）→ お問い合わせ。
+    活動紹介は WG 立ち上げガイドの「00 概要」と同じ事実。資料を直したらここも合わせる。
+    {% endcomment %}
+    <section class="section join-block">
+        <h2 class="join-heading">活動紹介</h2>
+
+        <ol class="about-flow">
+            <li class="card">
+                <p class="about-no">01</p>
+                <h2>参加する</h2>
+                <p>大学のメールアドレスで申し込むだけ。承認を待たずに参加できます。</p>
+            </li>
+            <li class="card">
+                <p class="about-no">02</p>
+                <h2>WG でつくる</h2>
+                <p>好きな WG に入って、仲間とアプリを作ります。作りたいテーマがあれば、WG を立ち上げることもできます。</p>
+            </li>
+            <li class="card">
+                <p class="about-no">03</p>
+                <h2>公開する</h2>
+                <p>できたアプリは funitclub.org で動かし、成果物として載せます。</p>
+            </li>
+        </ol>
+    </section>
+
+    <section class="section join-block">
+        <h2 class="join-heading">活動方法</h2>
+
+        <p class="tools-note">
+            活動の拠点は、大学から割り当てられている <strong>Google Classroom</strong> です。
+            ミーティングの Meet と、連絡・相談の Chat は Classroom と紐付いているので、
+            そのまま使えます。<strong>GitHub だけは別途登録</strong>が必要で、こちらも大学の
+            メールアドレスで登録します。私用のアカウントを用意する必要はありません。
+        </p>
+        <div class="tools">
+            <div class="tool">
+                <div class="tool-name">Google Classroom</div>
+                <div class="tool-role">活動の拠点・資料共有</div>
+            </div>
+            <div class="tool">
+                <div class="tool-name">Google Meet</div>
+                <div class="tool-role">ミーティング・発表</div>
+            </div>
+            <div class="tool">
+                <div class="tool-name">Google Chat</div>
+                <div class="tool-role">WG活動・連絡</div>
+            </div>
+            <div class="tool">
+                <div class="tool-name">GitHub<span class="tool-tag">要登録</span></div>
+                <div class="tool-role">成果物・ソース共有</div>
+            </div>
+        </div>
+    </section>
+
     <section class="join">
 
         <div>
-            <h2>こんな方におすすめ</h2>
+            <h2 class="join-heading">こんな方におすすめ</h2>
             <ul class="check-list">
                 <li>プログラミングやデータ分析に興味がある</li>
                 <li>何か作ってみたいけれど、ひとりでは続かない</li>
                 <li>ITは初心者だけれど、やってみたい</li>
                 <li>同じ関心を持つ仲間と交流したい</li>
             </ul>
-
-            <p class="section-label">活動ツール</p>
-            <p class="tools-note">
-                活動の拠点は、大学から割り当てられている <strong>Google Classroom</strong> です。
-                ミーティングの Meet と、連絡・相談の Chat は Classroom と紐付いているので、
-                そのまま使えます。<strong>GitHub だけは別途登録</strong>が必要で、こちらも大学の
-                メールアドレスで登録します。私用のアカウントを用意する必要はありません。
-            </p>
-            <div class="tools">
-                <div class="tool">
-                    <div class="tool-name">Google Classroom</div>
-                    <div class="tool-role">活動の拠点・資料共有</div>
-                </div>
-                <div class="tool">
-                    <div class="tool-name">Google Meet</div>
-                    <div class="tool-role">ミーティング・発表</div>
-                </div>
-                <div class="tool">
-                    <div class="tool-name">Google Chat</div>
-                    <div class="tool-role">WG活動・連絡</div>
-                </div>
-                <div class="tool">
-                    <div class="tool-name">GitHub<span class="tool-tag">要登録</span></div>
-                    <div class="tool-role">成果物・ソース共有</div>
-                </div>
-            </div>
         </div>
 
+        {# 申し込みはボタンだけを直接置く #}
         <div class="join-side">
-            <div class="cta">
-                <h2>一緒につくりませんか</h2>
-                <p>
-                    プログラミング初心者歓迎。<br>
-                    興味があれば気軽にお申し込みください。<br>
-                    オンライン・全国参加可。
-                </p>
-                <a class="btn btn-lg" href="{% url 'home:join_apply' %}">参加を申し込む <i class="fas fa-arrow-right ms-1"></i></a>
-            </div>
-
-            <div class="notice">
-                <p class="notice-title">お問い合わせ</p>
-                <p>
-                    申し込みフォームは、大学のメールアドレスをお持ちの方が対象です。
-                    活動内容についてのご質問は
-                    <a href="mailto:{{ public_contact }}">{{ public_contact }}</a> までどうぞ。
-                </p>
-            </div>
+            <a class="btn btn-lg" href="{% url 'home:join_apply' %}">参加を申し込む <i class="fas fa-arrow-right ms-1"></i></a>
         </div>
 
+    </section>
+
+    {# お問い合わせはページの最下部に置く #}
+    <section class="join-contact">
+        <div class="notice">
+            <p class="notice-title">お問い合わせ</p>
+            <p>
+                申し込みフォームは、大学のメールアドレスをお持ちの方が対象です。
+                活動内容についてのご質問は
+                <a href="mailto:{{ public_contact }}">{{ public_contact }}</a> までどうぞ。
+            </p>
+        </div>
     </section>
 </div>
 {% endblock %}

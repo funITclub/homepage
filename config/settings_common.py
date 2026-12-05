@@ -187,6 +187,16 @@ SITE_TAGLINE = '佛教大学 通信教育課程 課外活動団体'
 # 大学の Google Workspace 前提なので、私用アドレスでは先に進めないため。
 JOIN_ALLOWED_EMAIL_DOMAIN = 'bukkyo-u.ac.jp'
 
+# お茶会（/tea/）。興味はあるけど参加を迷っている学生と、会員が Google Meet でお茶しながら話す（活動の紹介と質問への回答）。
+# 毎月 第 TEA_WEEKS 週の土曜日の TEA_START から TEA_MINUTES 分。
+# 参加希望の人には、大学のアドレス（JOIN_ALLOWED_EMAIL_DOMAIN）にだけ Meet のリンクをメールで送る。
+# リンクは公開リポジトリに残さないよう、App Service のアプリケーション設定で入れる。
+# 未設定のあいだは、ページに日時だけを出し、参加希望は受け付けない。
+TEA_MEET_URL = os.getenv('TEA_MEET_URL', '').strip()
+TEA_WEEKS = (1, 3)
+TEA_START = (10, 0)
+TEA_MINUTES = 30
+
 # 公開する問い合わせ先。自分たちのドメインの役割アドレスを使い、転送で受け取る。
 #
 # 個人の大学アカウント（学籍番号がローカル部になっている）は、公開ページにも
