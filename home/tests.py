@@ -942,6 +942,14 @@ class GuideTests(TestCase):
         last = self.client.get(reverse('home:guide_doc', args=['architecture']))
         self.assertContains(last, 'class="gd-pager-next" href="%s"' % self.url)
 
+    def test_documents_switch_page_by_page(self):
+        """スライドのように 1 枚ずつめくる。表紙（題と目次）と節の切り替えを置く。"""
+        response = self.client.get(reverse('home:guide_doc', args=['setup']))
+        self.assertContains(response, 'id="gd-cover"')
+        self.assertContains(response, 'id="gd-pages"')
+        self.assertContains(response, 'data-gd-next')
+        self.assertContains(response, 'data-gd-prev')
+
     def test_table_of_contents_points_to_sections(self):
         """目次のリンク先（#id）が、どれも同じページにあること。"""
         for slug in ['overview', 'repository', 'setup', 'development', 'architecture']:
