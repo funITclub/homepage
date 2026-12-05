@@ -23,6 +23,13 @@ static/css/funitclub.css の「WG 立ち上げガイドの資料」にまとめ�
         {% endfor %}
     </nav>
 
+    {# 節の切り替え。JS が無いときは出さない（全部を縦に並べて見せる） #}
+    <nav class="gd-pages" id="gd-pages" aria-label="ページの切り替え" hidden>
+        <button type="button" data-gd-prev>← 前へ</button>
+        <p class="gd-pages-count" data-gd-count aria-live="polite"></p>
+        <button type="button" data-gd-next>次へ →</button>
+    </nav>
+
     {# 表紙（1 ページ目）。JS が動くときは、表紙と節（.gd-sec）を 1 枚ずつ切り替えて見せる #}
     <div class="gd-cover" id="gd-cover">
         <header class="gd-hero">
@@ -41,13 +48,6 @@ static/css/funitclub.css の「WG 立ち上げガイドの資料」にまとめ�
     </div>
 
     {% block doc %}{% endblock %}
-
-    {# 節の切り替え。JS が無いときは出さない（全部を縦に並べて見せる） #}
-    <nav class="gd-pages" id="gd-pages" aria-label="ページの切り替え" hidden>
-        <button type="button" class="gd-pages-prev" data-gd-prev><span>← 前へ</span><em data-gd-prev-title></em></button>
-        <p class="gd-pages-count" data-gd-count aria-live="polite"></p>
-        <button type="button" class="gd-pages-next" data-gd-next><span>次へ →</span><em data-gd-next-title></em></button>
-    </nav>
 
     <nav class="gd-pager" aria-label="前後の資料">
         {% if prev_doc %}
@@ -84,12 +84,6 @@ static/css/funitclub.css の「WG 立ち上げガイドの資料」にまとめ�
     var docPager = root.querySelector('.gd-pager');
     var current = 0;
 
-    var titleOf = function (i) {
-        if (i === 0) { return '表紙と目次'; }
-        var h2 = pages[i].querySelector('h2');
-        return h2 ? h2.textContent : '';
-    };
-
     var indexOf = function (hash) {
         var id = decodeURIComponent((hash || '').replace(/^#/, ''));
         var el = id && document.getElementById(id);
@@ -105,9 +99,6 @@ static/css/funitclub.css の「WG 立ち上げガイドの資料」にまとめ�
         count.textContent = (i + 1) + ' / ' + (last + 1);
         prev.disabled = i === 0;
         next.disabled = i === last;
-        prev.querySelector('[data-gd-prev-title]').textContent = i > 0 ? titleOf(i - 1) : '';
-        next.querySelector('[data-gd-next-title]').textContent = i < last ? titleOf(i + 1) : '';
-        next.querySelector('span').textContent = i === 0 ? 'はじめる →' : '次へ →';
         // 次の資料へのリンクは、最後のページでだけ出す
         docPager.hidden = i !== last;
         window.scrollTo(0, 0);

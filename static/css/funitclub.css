@@ -1569,29 +1569,20 @@ a:hover {
 }
 
 .gd-pages {
-    position: sticky;
-    bottom: 0;
-    z-index: 5;
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    display: flex;
     align-items: center;
     gap: 12px;
-    margin-top: 28px;
-    padding: 12px 0;
-    background: #FFFFFF;
-    border-top: 1px solid #DCE6EF;
+    margin: -12px 0 24px;
 }
 
 .gd-pages button {
-    display: block;
-    min-width: 0;
-    padding: 10px 16px;
-    font: inherit;
-    text-align: left;
+    padding: 5px 14px;
+    font-family: var(--mono);
+    font-size: .82rem;
     color: var(--ink);
-    background: #F2F6FA;
-    border: 1px solid #DCE6EF;
-    border-radius: var(--radius);
+    background: #FFFFFF;
+    border: 1px solid #C9D7E4;
+    border-radius: 3px;
     cursor: pointer;
 }
 
@@ -1600,34 +1591,8 @@ a:hover {
 }
 
 .gd-pages button:disabled {
-    visibility: hidden;
-}
-
-.gd-pages .gd-pages-next {
-    text-align: right;
-    color: #FFFFFF;
-    background: var(--navy);
-    border-color: var(--navy);
-}
-
-.gd-pages button span {
-    display: block;
-    font-family: var(--mono);
-    font-size: .82rem;
-    font-weight: 700;
-}
-
-.gd-pages .gd-pages-next span {
-    color: var(--accent);
-}
-
-.gd-pages button em {
-    display: block;
-    overflow: hidden;
-    font-size: .8rem;
-    font-style: normal;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    color: #A9BBCC;
+    cursor: default;
 }
 
 .gd-pages-count {
@@ -1694,10 +1659,6 @@ a:hover {
 @media (max-width: 720px) {
     .gd-sec {
         scroll-margin-top: 120px;
-    }
-
-    .gd-pages button em {
-        display: none;
     }
 
     .gd-toc ol {
