@@ -1,0 +1,460 @@
+{% extends "home/guide/_base.html" %}
+
+{% block toc %}
+<li><a href="#steps">8 つの手順を順番に</a></li>
+<li><a href="#apps">パソコンに入れるのは 3 つだけ</a></li>
+<li><a href="#why-docker">なぜ Docker を使うのか</a></li>
+<li><a href="#step1">手順 1　サイトから WG に参加する</a></li>
+<li><a href="#step2">手順 2　GitHub のメールアドレスを非公開にする</a></li>
+<li><a href="#step3">手順 3　VS Code を入れる</a></li>
+<li><a href="#step4">手順 4　Git を入れて、名前を登録する</a></li>
+<li><a href="#step5">手順 5　Docker Desktop を入れる</a></li>
+<li><a href="#step6">手順 6　VS Code に Dev Containers を入れる</a></li>
+<li><a href="#step7">手順 7　リポジトリをクローンする</a></li>
+<li><a href="#step8">手順 8　サイトを起動して確かめる</a></li>
+<li><a href="#trouble">よくあるつまずき</a></li>
+{% endblock %}
+
+{% block doc %}
+<section class="gd-sec" id="steps">
+    <p class="gd-label">// 02　この資料の流れ</p>
+    <h2>8 つの手順を順番に</h2>
+    <ol class="gd-steps gd-steps-grid">
+        <li><strong><a href="#step1">WG に参加する</a></strong><span>サイトから。GitHub アカウントもここで</span></li>
+        <li><strong><a href="#step2">GitHub のメールを非公開に</a></strong><span>大学のアドレスを出さない</span></li>
+        <li><strong><a href="#step3">VS Code を入れる</a></strong><span>コードを書くエディタ</span></li>
+        <li><strong><a href="#step4">Git を入れる</a></strong><span>名前とメールを登録</span></li>
+        <li><strong><a href="#step5">Docker Desktop を入れる</a></strong><span>作業部屋を動かす</span></li>
+        <li><strong><a href="#step6">Dev Containers を入れる</a></strong><span>VS Code の拡張機能</span></li>
+        <li><strong><a href="#step7">リポジトリをクローンする</a></strong><span>GitHub から作業部屋に写す</span></li>
+        <li><strong><a href="#step8">サイトを起動する</a></strong><span>F5 を押してブラウザで確かめる</span></li>
+    </ol>
+    <p class="gd-note">1 は WG ごとに一度、2〜8 は最初に一度だけ。かかる時間の目安は 1〜2 時間（ダウンロードを含む）。できれば自宅の回線で。</p>
+</section>
+
+<section class="gd-sec" id="apps">
+    <p class="gd-label">// 02　しくみ</p>
+    <h2>パソコンに入れるのは 3 つだけ</h2>
+    <div class="gd-box">
+        <p class="gd-box-label">あなたのパソコン</p>
+        <div class="gd-grid gd-grid-3">
+            <div class="card gd-card"><h3>VS Code</h3><p>書く・操作する</p></div>
+            <div class="card gd-card"><h3>Git</h3><p>変更を記録する</p></div>
+            <div class="card gd-card"><h3>Docker Desktop</h3><p>作業部屋を動かす</p></div>
+        </div>
+        <div class="gd-box gd-box-inner">
+            <p class="gd-box-label">作業部屋（コンテナ）… 自動で用意される</p>
+            <p class="gd-chips"><span>Python 3.11</span><span>Django 5.2</span><span>拡張機能</span><span>テスト</span></p>
+        </div>
+    </div>
+    <h3 class="gd-sub">準備するもの</h3>
+    <dl class="gd-links">
+        <dt>OS</dt><dd>Windows 10 / 11 か macOS</dd>
+        <dt>メモリ</dt><dd>8GB 以上</dd>
+        <dt>空き容量</dt><dd>20GB 以上</dd>
+        <dt>ネット</dt><dd>初回は 1〜2GB をダウンロード</dd>
+    </dl>
+</section>
+
+<section class="gd-sec" id="why-docker">
+    <p class="gd-label">// 02　しくみ</p>
+    <h2>なぜ Docker を使うのか</h2>
+    <p class="gd-lead">コードを書くのは VS Code、動かすのは作業部屋の中。メンバーがするのは「Docker Desktop を起動する」だけ。</p>
+    <table class="gd-table">
+        <thead><tr><th>困ること</th><th>Docker（作業部屋）がしてくれること</th></tr></thead>
+        <tbody>
+            <tr><td>「自分の PC では動くのに」が起きる</td><td>全員が同じ中身の作業部屋で動かすので、差が出ない</td></tr>
+            <tr><td>Windows と Mac で手順やコマンドが違う</td><td>作業部屋の中はどちらも Linux。同じコマンドで済む</td></tr>
+            <tr><td>本番と手元で Python の版がずれる</td><td>本番と同じ Python 3.11 にしてある</td></tr>
+            <tr><td>環境を壊すと戻せない</td><td>作り直せば元どおり。パソコン本体には何も残らない</td></tr>
+            <tr><td>Python を入れる手順が難しい</td><td>Docker Desktop を起動するだけ。中身は触らない</td></tr>
+        </tbody>
+    </table>
+    <p class="gd-note">WG のアプリを本番で動かすときにも Docker を使う案があるが、それは別物（完成品を動かす入れ物）。いまは準備中。</p>
+</section>
+
+<section class="gd-sec" id="step1">
+    <p class="gd-label">// 02　手順 1 / 8</p>
+    <h2>サイトから WG に参加する</h2>
+    <div class="gd-split">
+        <ol class="gd-steps">
+            <li>
+                <strong>WG一覧の「WG に参加」</strong>
+                <span><a href="{% url 'home:wg_list' %}">funitclub.org/wg/</a> で参加したい WG を選ぶ</span>
+            </li>
+            <li>
+                <strong>大学のメールアドレスを入れる</strong>
+                <span>Classroom に登録しているアドレス</span>
+            </li>
+            <li>
+                <strong>届いたメールのリンクを開く</strong>
+                <span>1 時間以内に。ボタンで Chat に入る</span>
+            </li>
+            <li>
+                <strong>GitHub でログイン</strong>
+                <span>なければ Create an account（大学のアドレスで）</span>
+            </li>
+            <li>
+                <strong>招待が出たら Join を押す</strong>
+                <span>GitHub から届く「Join @funITclub」</span>
+            </li>
+            <li>
+                <strong>WG の Chat を開く</strong>
+                <span>最後の画面の「Chat を開く」から</span>
+            </li>
+        </ol>
+        <figure class="gd-screen">
+            <figcaption>funitclub.org/wg/1/join/</figcaption>
+            <p class="gd-screen-head">// WG-01 に参加</p>
+            <p class="gd-screen-title">生成AIによるタンパク質設計</p>
+            <dl class="gd-form">
+                <dt>大学のメールアドレス</dt><dd>bu0000000000@bukkyo-u.ac.jp</dd>
+            </dl>
+            <p class="gd-screen-btn">確認のメールを送る</p>
+        </figure>
+    </div>
+    <p class="gd-note">クラブのメンバー（Classroom のクラブのクラスにいる人）だけが先に進める。</p>
+</section>
+
+<section class="gd-sec" id="step2">
+    <p class="gd-label">// 02　手順 2 / 8</p>
+    <h2>GitHub のメールアドレスを非公開にする</h2>
+    <div class="gd-split">
+        <ol class="gd-steps">
+            <li>
+                <strong>右上の自分のアイコン</strong>
+                <span>GitHub にログインした状態で</span>
+            </li>
+            <li>
+                <strong>「Settings」→ 左の「Emails」</strong>
+            </li>
+            <li>
+                <strong>Keep my email addresses private</strong>
+                <span>にチェックを入れる（画面の例）</span>
+            </li>
+            <li>
+                <strong>noreply のアドレスをコピー</strong>
+                <span><a href="#step4">手順 4</a> の Git の設定で使う</span>
+            </li>
+        </ol>
+        <figure class="gd-screen">
+            <figcaption>github.com/settings/emails</figcaption>
+            <p class="gd-screen-title">Emails</p>
+            <p class="gd-screen-text">☑ <strong>Keep my email addresses private</strong></p>
+            <p class="gd-screen-text">コミットには次のアドレスが使われる：</p>
+            <p class="gd-screen-text"><code>12345678+name@users.noreply.github.com</code></p>
+            <p class="gd-screen-text">↑ このアドレスをコピーしておく（手順 4 で使う）</p>
+        </figure>
+    </div>
+    <p class="gd-note">大学のアドレス（学籍番号）を公開しないため。</p>
+</section>
+
+<section class="gd-sec" id="step3">
+    <p class="gd-label">// 02　手順 3 / 8</p>
+    <h2>VS Code を入れる</h2>
+    <div class="gd-grid gd-grid-2">
+        <div>
+            <h3 class="gd-sub">Windows</h3>
+            <ol class="gd-steps">
+                <li>
+                    <strong><a href="https://code.visualstudio.com/" target="_blank" rel="noopener noreferrer">code.visualstudio.com</a> を開く</strong>
+                    <span>「Download for Windows」を押す</span>
+                </li>
+                <li>
+                    <strong>VSCodeUserSetup をダブルクリック</strong>
+                    <span>「同意する」→「次へ」を続ける</span>
+                </li>
+                <li>
+                    <strong>「インストール」→「完了」</strong>
+                    <span>「PATH への追加」はチェックのまま</span>
+                </li>
+            </ol>
+        </div>
+        <div>
+            <h3 class="gd-sub">Mac</h3>
+            <ol class="gd-steps">
+                <li>
+                    <strong><a href="https://code.visualstudio.com/" target="_blank" rel="noopener noreferrer">code.visualstudio.com</a> を開く</strong>
+                    <span>「Download for Mac」を押す</span>
+                </li>
+                <li>
+                    <strong>zip を開き、アプリケーションへ</strong>
+                    <span>Visual Studio Code をドラッグする</span>
+                </li>
+                <li>
+                    <strong>アプリケーションから開く</strong>
+                    <span>確認が出たら「開く」</span>
+                </li>
+            </ol>
+        </div>
+    </div>
+    <h3 class="gd-sub">日本語にする（共通）</h3>
+    <ol class="gd-steps">
+        <li>
+            <strong>左端の「拡張機能」</strong>
+            <span>四角が 4 つのアイコン</span>
+        </li>
+        <li>
+            <strong>「Japanese」で検索</strong>
+            <span>Language Pack の Install</span>
+        </li>
+        <li>
+            <strong>Change Language and Restart</strong>
+            <span>再起動で日本語になる</span>
+        </li>
+    </ol>
+</section>
+
+<section class="gd-sec" id="step4">
+    <p class="gd-label">// 02　手順 4 / 8</p>
+    <h2>Git を入れて、名前を登録する</h2>
+    <div class="gd-grid gd-grid-2">
+        <div>
+            <h3 class="gd-sub">Windows</h3>
+            <ol class="gd-steps">
+                <li>
+                    <strong><a href="https://git-scm.com/" target="_blank" rel="noopener noreferrer">git-scm.com</a> →「Download for Windows」</strong>
+                    <span>「Click here to download」</span>
+                </li>
+                <li>
+                    <strong>Git-….exe をダブルクリック</strong>
+                    <span>何も変えずに「Next」→「Install」</span>
+                </li>
+            </ol>
+        </div>
+        <div>
+            <h3 class="gd-sub">Mac</h3>
+            <ol class="gd-steps">
+                <li>
+                    <strong>ターミナルで <code>git --version</code></strong>
+                    <span>アプリケーション → ユーティリティ</span>
+                </li>
+                <li>
+                    <strong>「インストール」を押す</strong>
+                    <span>番号が出たら、もう入っている</span>
+                </li>
+            </ol>
+        </div>
+    </div>
+    <h3 class="gd-sub">名前を登録する（共通）</h3>
+    <p>VS Code を開き直す →「ターミナル」→「新しいターミナル」。2 行を 1 行ずつ入力して Enter。何も出なければ成功。</p>
+    <pre class="gd-code">git config --global user.name "name"
+git config --global user.email "12345678+name@users.noreply.github.com"</pre>
+    <p class="gd-note">引用符の中は、自分の GitHub のユーザー名と、<a href="#step2">手順 2</a> でコピーした noreply のアドレスに置き換える。</p>
+</section>
+
+<section class="gd-sec" id="step5">
+    <p class="gd-label">// 02　手順 5 / 8</p>
+    <h2>Docker Desktop を入れる</h2>
+    <div class="gd-grid gd-grid-2">
+        <div>
+            <h3 class="gd-sub">Windows</h3>
+            <ol class="gd-steps">
+                <li>
+                    <strong><a href="https://www.docker.com/products/docker-desktop/" target="_blank" rel="noopener noreferrer">docker.com</a> からダウンロード</strong>
+                    <span>「Download for Windows - AMD64」</span>
+                </li>
+                <li>
+                    <strong>Installer.exe をダブルクリック</strong>
+                    <span>「Use WSL 2」はチェックのまま OK</span>
+                </li>
+                <li>
+                    <strong>「Close and restart」</strong>
+                    <span>パソコンが再起動する</span>
+                </li>
+                <li>
+                    <strong>利用規約は Accept</strong>
+                    <span>サインインとアンケートは Skip</span>
+                </li>
+            </ol>
+        </div>
+        <div>
+            <h3 class="gd-sub">Mac</h3>
+            <ol class="gd-steps">
+                <li>
+                    <strong>チップを確かめる</strong>
+                    <span>Apple メニュー →「この Mac について」</span>
+                </li>
+                <li>
+                    <strong>合うものをダウンロード</strong>
+                    <span>Apple Silicon（M1 以降）か Intel Chip</span>
+                </li>
+                <li>
+                    <strong>Docker.dmg を開く</strong>
+                    <span>クジラを Applications へドラッグ</span>
+                </li>
+                <li>
+                    <strong>開いて Accept</strong>
+                    <span>おすすめ設定のまま。サインインは Skip</span>
+                </li>
+            </ol>
+        </div>
+    </div>
+    <div class="notice">
+        <p class="notice-title">Engine running</p>
+        <p>左下がこの表示（緑）になれば完了。Windows で「WSL の更新が必要」と出たら、管理者の PowerShell で <code>wsl --update</code>。</p>
+    </div>
+</section>
+
+<section class="gd-sec" id="step6">
+    <p class="gd-label">// 02　手順 6 / 8</p>
+    <h2>VS Code に Dev Containers を入れる</h2>
+    <div class="gd-split">
+        <ol class="gd-steps">
+            <li>
+                <strong>左端の「拡張機能」を押す</strong>
+                <span>四角が 4 つのアイコン</span>
+            </li>
+            <li>
+                <strong>「Dev Containers」で検索する</strong>
+            </li>
+            <li>
+                <strong>Microsoft のものをインストール</strong>
+                <span>青いチェックマーク付き（画面の例）</span>
+            </li>
+            <li>
+                <strong>左下に青いマークが出れば完了</strong>
+                <span>VS Code から Docker を使えるようになる</span>
+            </li>
+        </ol>
+        <figure class="gd-screen">
+            <figcaption>拡張機能</figcaption>
+            <dl class="gd-form">
+                <dt>検索</dt><dd>Dev Containers</dd>
+            </dl>
+            <p class="gd-screen-title">Dev Containers</p>
+            <p class="gd-screen-text">Microsoft ✔</p>
+            <p class="gd-screen-btn">インストール</p>
+            <p class="gd-screen-text"><span class="gd-screen-chip is-on">&gt;&lt;</span> ← 左下に出るマーク</p>
+        </figure>
+    </div>
+</section>
+
+<section class="gd-sec" id="step7">
+    <p class="gd-label">// 02　手順 7 / 8</p>
+    <h2>リポジトリをクローンする</h2>
+    <div class="notice">
+        <p class="notice-title">クローン（チェックアウト）とは</p>
+        <p>GitHub にある WG のコード一式（リポジトリ）を、自分の作業部屋に写してくること。写したもので作業し、GitHub に送り返す（<a href="{% url 'home:guide_doc' 'development' %}">資料 03</a>）。</p>
+    </div>
+
+    <h3 class="gd-sub">① リポジトリの URL をコピーする</h3>
+    <div class="gd-split">
+        <ol class="gd-steps">
+            <li>
+                <strong>WG のリポジトリを開く</strong>
+                <span>github.com/funITclub/<code>wg-&lt;名前&gt;</code></span>
+            </li>
+            <li>
+                <strong>緑の「Code」を押す</strong>
+                <span>リポジトリの画面の右上</span>
+            </li>
+            <li>
+                <strong>「Local」→「HTTPS」を選ぶ</strong>
+            </li>
+            <li>
+                <strong>URL をコピーする</strong>
+                <span>URL の右のコピーのボタン（画面の例）</span>
+            </li>
+        </ol>
+        <figure class="gd-screen">
+            <figcaption>github.com/funITclub/wg-protein</figcaption>
+            <p class="gd-screen-head">funITclub / wg-protein　<span class="gd-screen-chip is-on">&lt;&gt; Code ▾</span></p>
+            <p class="gd-screen-head"><span class="gd-screen-chip is-on">Local</span> <span class="gd-screen-chip">Codespaces</span></p>
+            <p class="gd-screen-text">Clone　<strong>HTTPS</strong>　SSH　GitHub CLI</p>
+            <p class="gd-screen-text"><code>https://github.com/funITclub/wg-protein.git</code> ⧉</p>
+            <p class="gd-screen-text">↑ ⧉ を押すとコピーされる</p>
+        </figure>
+    </div>
+    <p class="gd-note">URL は「WG に参加」の完了画面と確認のメールにも出ている（名前は WG のチームと同じ。例：wg-protein）。</p>
+
+    <h3 class="gd-sub">② VS Code でクローンして開く</h3>
+    <div class="gd-split">
+        <ol class="gd-steps">
+            <li>
+                <strong>Docker Desktop を起動しておく</strong>
+                <span>左下が緑の Engine running になるまで待つ</span>
+            </li>
+            <li>
+                <strong>「表示」→「コマンド パレット」</strong>
+                <span>Ctrl + Shift + P（Mac は Cmd + Shift + P）</span>
+            </li>
+            <li>
+                <strong>Clone Repository in Container Volume</strong>
+                <span>と入力し、出てきた項目を選ぶ（画面の例）</span>
+            </li>
+            <li>
+                <strong>コピーした URL を貼って Enter</strong>
+                <span>警告が出たら funITclub の URL か確かめて進む</span>
+            </li>
+            <li>
+                <strong>5〜10 分待つ</strong>
+                <span>「準備ができました。」と出たら完了</span>
+            </li>
+        </ol>
+        <figure class="gd-screen">
+            <figcaption>コマンド パレット</figcaption>
+            <dl class="gd-form">
+                <dt>入力</dt><dd>&gt;Clone Repository in Container Volume</dd>
+            </dl>
+            <p class="gd-screen-text">開発コンテナー: コンテナー ボリュームにリポジトリを複製...</p>
+            <p class="gd-screen-text">Dev Containers: Clone Repository in Container Volume...</p>
+            <p class="gd-screen-text">URL の例　<code>https://github.com/funITclub/wg-&lt;名前&gt;</code></p>
+            <p class="gd-screen-btn">準備ができました。F5 でサイトを起動できます。</p>
+        </figure>
+    </div>
+    <p class="gd-note">非公開のリポジトリなので、初回は GitHub へのサインインを求められる。「許可」を押し、ブラウザで Authorize を押す。</p>
+</section>
+
+<section class="gd-sec" id="step8">
+    <p class="gd-label">// 02　手順 8 / 8</p>
+    <h2>サイトを起動して確かめる</h2>
+    <div class="gd-split">
+        <ol class="gd-steps">
+            <li>
+                <strong>左下を確かめる</strong>
+                <span>「開発コンテナー: funITclub …」と出ていれば作業部屋の中</span>
+            </li>
+            <li>
+                <strong>F5 キーを押す</strong>
+                <span>Mac のノートは fn + F5。「実行」→「デバッグの開始」でもよい</span>
+            </li>
+            <li>
+                <strong>「ブラウザーで開く」を押す</strong>
+                <span>出なければブラウザで <code>http://localhost:8000/</code></span>
+            </li>
+            <li>
+                <strong>止めるときは ■ ボタン</strong>
+                <span>または Shift + F5</span>
+            </li>
+        </ol>
+        <figure class="gd-screen">
+            <figcaption>VS Code</figcaption>
+            <p class="gd-screen-text">ポート 8000 で実行されているアプリケーションは使用可能です。</p>
+            <p class="gd-screen-btn">ブラウザーで開く</p>
+            <p class="gd-screen-text"><code>Starting development server at http://127.0.0.1:8000/</code></p>
+            <p class="gd-screen-text"><span class="gd-screen-chip is-on">&gt;&lt; 開発コンテナー: funITclub WG</span></p>
+        </figure>
+    </div>
+    <div class="notice">
+        <p>サイトが表示されたら準備は終わり。作業の進め方は <a href="{% url 'home:guide_doc' 'development' %}">資料 03「開発の進め方」</a>へ。</p>
+    </div>
+</section>
+
+<section class="gd-sec" id="trouble">
+    <p class="gd-label">// 02　困ったとき</p>
+    <h2>よくあるつまずき</h2>
+    <table class="gd-table">
+        <thead><tr><th>こうなったら</th><th>こうする</th></tr></thead>
+        <tbody>
+            <tr><td>確認のメールが届かない</td><td>迷惑メールを見る。なければ「WG に参加」からやり直す</td></tr>
+            <tr><td>「メンバーとして確認できません」と届いた</td><td>Classroom に登録したアドレスで試す。駄目なら運営へ</td></tr>
+            <tr><td>Docker に接続できない、と出る</td><td>Docker Desktop を起動し、緑になってから開き直す</td></tr>
+            <tr><td>「WSL の更新が必要」と出る（Windows）</td><td>管理者の PowerShell で <code>wsl --update</code>。終わったら再起動</td></tr>
+            <tr><td>「仮想化が無効」と出る（Windows）</td><td>パソコンの設定（BIOS）の変更が要る。運営に相談する</td></tr>
+            <tr><td>左下に「開発コンテナー」が出ていない</td><td>左下の青いマーク →「コンテナーで再度開く」</td></tr>
+            <tr><td>ブラウザで開けない</td><td>下の「ポート」タブに 8000 があるか確かめる</td></tr>
+        </tbody>
+    </table>
+</section>
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends "home/guide/_base.html" %}
+
+{% block toc %}
+<li><a href="#flow">立ち上げは 5 ステップ</a></li>
+<li><a href="#roles">運営と WG の分担</a></li>
+<li><a href="#docs">自分に関係する資料を読む</a></li>
+<li><a href="#rules">守ることは 4 つだけ</a></li>
+<li><a href="#lifecycle">WG のライフサイクル</a></li>
+<li><a href="#links">迷ったら、ここを見る</a></li>
+{% endblock %}
+
+{% block doc %}
+<section class="gd-sec" id="flow">
+    <p class="gd-label">// 全体の流れ</p>
+    <h2>立ち上げは 5 ステップ</h2>
+    <ol class="gd-steps">
+        <li>
+            <strong>決める <span class="gd-tag">リーダー</span></strong>
+            <span>テーマと仲間、リーダーを決めて運営に伝える。→ この資料</span>
+        </li>
+        <li>
+            <strong>載せる <span class="gd-tag">運営</span></strong>
+            <span>運営がサイトに「準備中」で載せる。すぐに載る。→ <a href="{% url 'home:guide_doc' 'repository' %}#publish-wg">資料 01</a></span>
+        </li>
+        <li>
+            <strong>用意する <span class="gd-tag">運営</span></strong>
+            <span>運営がリポジトリとチームを作り、サイトにつなぐ。→ <a href="{% url 'home:guide_doc' 'repository' %}#create">資料 01</a></span>
+        </li>
+        <li>
+            <strong>参加・準備 <span class="gd-tag">全員</span></strong>
+            <span>サイトの「WG に参加」で入り、パソコンを準備する。→ <a href="{% url 'home:guide_doc' 'setup' %}">資料 02</a></span>
+        </li>
+        <li>
+            <strong>作って公開 <span class="gd-tag">全員</span></strong>
+            <span>活動ページを載せ、アプリを作って公開。「活動中」に。→ <a href="{% url 'home:guide_doc' 'development' %}">資料 03</a></span>
+        </li>
+    </ol>
+</section>
+
+<section class="gd-sec" id="roles">
+    <p class="gd-label">// 役割</p>
+    <h2>運営と WG の分担</h2>
+    <div class="gd-grid gd-grid-2">
+        <div class="card gd-card">
+            <h3>運営</h3>
+            <ul>
+                <li>リポジトリ・チーム・Chat を作る</li>
+                <li>サイトに WG とチームを登録する</li>
+                <li>失敗の通知が来たときだけ直す</li>
+                <li>抜けた人をチームなどから外す</li>
+                <li>WG のアプリを funitclub.org に載せる</li>
+            </ul>
+        </div>
+        <div class="card gd-card">
+            <h3>WG（リーダー）</h3>
+            <ul>
+                <li>テーマと仲間を集める</li>
+                <li>README を WG 用に書き換える</li>
+                <li>プルリクエストを確認してマージする</li>
+                <li>WG を抜けた人を運営に伝える</li>
+                <li>成果物をまとめて公開する</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="gd-sec" id="docs">
+    <p class="gd-label">// 資料の案内</p>
+    <h2>自分に関係する資料を読む</h2>
+    <div class="gd-grid gd-grid-2">
+        <a class="card gd-card gd-card-link" href="{% url 'home:guide_doc' 'repository' %}">
+            <p class="gd-no">01</p>
+            <h3>リポジトリの作り方と運用 <span class="gd-tag">運営</span></h3>
+            <p class="gd-when">WG ができたとき・人が入れ替わるとき</p>
+            <ul>
+                <li>リポジトリとチームを作る</li>
+                <li>サイトへの登録</li>
+                <li>参加のしくみ</li>
+                <li>交代と終了</li>
+            </ul>
+        </a>
+        <a class="card gd-card gd-card-link" href="{% url 'home:guide_doc' 'setup' %}">
+            <p class="gd-no">02</p>
+            <h3>パソコンの準備 <span class="gd-tag">メンバー全員</span></h3>
+            <p class="gd-when">参加したとき（初回だけ）</p>
+            <ul>
+                <li>サイトから WG に参加する</li>
+                <li>入れる 3 つのアプリ</li>
+                <li>インストールの手順</li>
+            </ul>
+        </a>
+        <a class="card gd-card gd-card-link" href="{% url 'home:guide_doc' 'development' %}">
+            <p class="gd-no">03</p>
+            <h3>開発の進め方 <span class="gd-tag">メンバー全員</span></h3>
+            <p class="gd-when">作業するとき</p>
+            <ul>
+                <li>始め方と終わり方</li>
+                <li>ブランチ → PR → マージ・レビュー</li>
+                <li>活動ページの作り方</li>
+            </ul>
+        </a>
+        <a class="card gd-card gd-card-link" href="{% url 'home:guide_doc' 'architecture' %}">
+            <p class="gd-no">04</p>
+            <h3>アプリケーション構成 <span class="gd-tag">メンバー全員</span></h3>
+            <p class="gd-when">サイトの中身を知りたいとき</p>
+            <ul>
+                <li>何がどこにあるか</li>
+                <li>公開ページと編集画面</li>
+                <li>成果が公表されるまで</li>
+            </ul>
+        </a>
+    </div>
+</section>
+
+{% include "home/guide/_rules.html" %}
+
+<section class="gd-sec" id="lifecycle">
+    <p class="gd-label">// 立ち上げたあと</p>
+    <h2>WG のライフサイクル</h2>
+    <ol class="gd-steps">
+        <li>
+            <strong>準備中</strong>
+            <span>立ち上げたらすぐ載る。アプリがまだでも「WG に参加」で入れる。</span>
+        </li>
+        <li>
+            <strong>活動中</strong>
+            <span>マージすると自動で公開。WG が URL を登録して「活動中」に。</span>
+        </li>
+        <li>
+            <strong>メンバー交代</strong>
+            <span>入るのは本人が「WG に参加」から。抜けた人は運営が外す。</span>
+        </li>
+        <li>
+            <strong>終了</strong>
+            <span>リポジトリはアーカイブして残す。</span>
+        </li>
+    </ol>
+    <p class="gd-note">掲載（URL・状態）は WG、チーム・アーカイブは運営（<a href="{% url 'home:guide_doc' 'repository' %}#watch">資料 01</a>）。</p>
+</section>
+
+<section class="gd-sec" id="links">
+    <p class="gd-label">// まとめ</p>
+    <h2>迷ったら、ここを見る</h2>
+    <dl class="gd-links">
+        <dt>WG 立ち上げガイド</dt>
+        <dd><a href="{% url 'home:guide' %}">funitclub.org/guide/</a>（このページ）</dd>
+        <dt>開発環境と手順</dt>
+        <dd><a href="https://github.com/funITclub/homepage/blob/main/docs/development.md" target="_blank" rel="noopener noreferrer">docs/development.md</a></dd>
+        <dt>WG テンプレート</dt>
+        <dd><a href="https://github.com/funITclub/wg-template" target="_blank" rel="noopener noreferrer">funITclub/wg-template</a></dd>
+        <dt>運営への問い合わせ</dt>
+        <dd><a href="mailto:{{ public_contact }}">{{ public_contact }}</a></dd>
+    </dl>
+    <div class="notice">
+        <p>テーマが決まったら、まず運営に伝えてください。</p>
+    </div>
+</section>
+{% endblock %}

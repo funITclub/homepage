@@ -1,0 +1,362 @@
+{% extends "home/guide/_base.html" %}
+
+{% block toc %}
+<li><a href="#branch">ブランチで作って、main にまとめる</a></li>
+<li><a href="#start-end">始め方と終わり方</a></li>
+<li><a href="#commit">変更を届ける ①　VS Code：ブランチを作ってコミット</a></li>
+<li><a href="#pull-request">変更を届ける ②　GitHub：プルリクエストを出してマージ</a></li>
+<li><a href="#review">プルリクエストを確認する</a></li>
+<li><a href="#activity">活動ページを作る</a></li>
+<li><a href="#tickets">チケットを書く</a></li>
+<li><a href="#wbs">作業の分け方と日程</a></li>
+<li><a href="#commands">よく使う操作とコマンド</a></li>
+<li><a href="#rules">守ることは 4 つだけ</a></li>
+<li><a href="#trouble">よくあるつまずき</a></li>
+{% endblock %}
+
+{% block doc %}
+<section class="gd-sec" id="branch">
+    <p class="gd-label">// 03　しくみ</p>
+    <h2>ブランチで作って、main にまとめる</h2>
+    <div class="gd-grid gd-grid-2">
+        <div class="card gd-card">
+            <h3><code>main</code></h3>
+            <p>みんなの完成版</p>
+        </div>
+        <div class="card gd-card">
+            <h3><code>add-login-page</code></h3>
+            <p>自分の作業場所（ブランチ）</p>
+        </div>
+    </div>
+    <ol class="gd-flow">
+        <li><strong>ブランチを作る</strong><span>main から枝分かれ。何をしても main は壊れない</span></li>
+        <li><strong>コミットする</strong><span>変更を記録する。何回してもよい</span></li>
+        <li><strong>プルリクエスト</strong><span>「main にまとめて」とお願いする。テストと確認が入る</span></li>
+        <li><strong>マージする</strong><span>main に取り込まれる。ブランチは消してよい</span></li>
+    </ol>
+</section>
+
+<section class="gd-sec" id="start-end">
+    <p class="gd-label">// 03　作業の流れ</p>
+    <h2>始め方と終わり方</h2>
+    <div class="gd-grid gd-grid-2">
+        <div>
+            <h3 class="gd-sub">始めるとき</h3>
+            <ol class="gd-steps">
+                <li>
+                    <strong>Docker Desktop を起動</strong>
+                    <span>緑になるまで待つ</span>
+                </li>
+                <li>
+                    <strong>VS Code を開く</strong>
+                    <span>開かなければ「ファイル」→「最近使用した項目を開く」→ [開発コンテナー] 付きのもの</span>
+                </li>
+                <li>
+                    <strong>最新にする</strong>
+                    <span>「ソース管理」→「…」→「プル」</span>
+                </li>
+            </ol>
+        </div>
+        <div>
+            <h3 class="gd-sub">終わるとき</h3>
+            <ol class="gd-steps">
+                <li>
+                    <strong>変更を GitHub に送る</strong>
+                    <span><a href="#commit">次の手順</a>でコミットして発行</span>
+                </li>
+                <li>
+                    <strong>VS Code を閉じる</strong>
+                </li>
+                <li>
+                    <strong>Docker Desktop を終了</strong>
+                    <span>メモリを使うので。クジラ →「Quit Docker Desktop」</span>
+                </li>
+            </ol>
+        </div>
+    </div>
+</section>
+
+<section class="gd-sec" id="commit">
+    <p class="gd-label">// 03　変更を届ける ①</p>
+    <h2>VS Code：ブランチを作ってコミット</h2>
+    <div class="gd-split">
+        <ol class="gd-steps">
+            <li>
+                <strong>最新にする</strong>
+                <span>左下が main のまま「ソース管理」→「…」→「プル」</span>
+            </li>
+            <li>
+                <strong>ブランチを作る</strong>
+                <span>左下の main →「+ 新しいブランチの作成...」→ 名前を入れる</span>
+            </li>
+            <li>
+                <strong>作ってテストする</strong>
+                <span>F5 で確かめ、<code>python manage.py test</code> で OK を確かめる</span>
+            </li>
+            <li>
+                <strong>コミットする</strong>
+                <span>「ソース管理」で何を変えたか書いて「コミット」。聞かれたら「はい」</span>
+            </li>
+            <li>
+                <strong>GitHub に送る</strong>
+                <span>「Branch の発行」（2 回目からは「変更の同期」）</span>
+            </li>
+        </ol>
+        <figure class="gd-screen">
+            <figcaption>ソース管理</figcaption>
+            <dl class="gd-form">
+                <dt>メッセージ</dt><dd>ログイン画面を追加する</dd>
+            </dl>
+            <p class="gd-screen-btn">✓ コミット</p>
+            <p class="gd-screen-text">変更 2</p>
+            <p class="gd-screen-text"><code>views.py</code>　M<br><code>login.html</code>　U</p>
+            <p class="gd-screen-btn">☁ Branch の発行</p>
+            <p class="gd-screen-text"><span class="gd-screen-chip is-on">&gt;&lt;</span> add-login-page</p>
+        </figure>
+    </div>
+</section>
+
+<section class="gd-sec" id="pull-request">
+    <p class="gd-label">// 03　変更を届ける ②</p>
+    <h2>GitHub：プルリクエストを出してマージ</h2>
+    <ol class="gd-steps gd-steps-from-6" start="6">
+        <li>
+            <strong>Compare &amp; pull request</strong>
+            <span>リポジトリを開くと出る黄色い帯</span>
+        </li>
+        <li>
+            <strong>Create pull request</strong>
+            <span>何を変えたか・どう確かめたか</span>
+        </li>
+        <li>
+            <strong>Test が緑になる</strong>
+            <span>赤なら直して、もう一度送る</span>
+        </li>
+        <li>
+            <strong>Approve をもらう</strong>
+            <span>WG の誰かに見てもらう</span>
+        </li>
+        <li>
+            <strong>Squash and merge</strong>
+            <span>そのあと Delete branch</span>
+        </li>
+    </ol>
+    <div class="gd-grid gd-grid-2">
+        <div class="card gd-card">
+            <h3>レビューする人</h3>
+            <ul>
+                <li>「Files changed」で変更を見る</li>
+                <li>気になる行は「+」でコメント</li>
+                <li>「Review changes」→「Approve」→「Submit review」</li>
+            </ul>
+        </div>
+        <div class="card gd-card">
+            <h3>マージしたあと</h3>
+            <ul>
+                <li>マージすると funitclub.org に自動で反映される</li>
+                <li>VS Code の左下で main に戻り「ソース管理」→「…」→「プル」</li>
+                <li>次の作業は、また新しいブランチから</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="gd-sec" id="review">
+    <p class="gd-label">// 03　レビュー</p>
+    <h2>プルリクエストを確認する</h2>
+    <div class="gd-split">
+        <ol class="gd-steps">
+            <li>
+                <strong>PR のリンクを開く</strong>
+                <span>WG の仲間から送られてくる</span>
+            </li>
+            <li>
+                <strong>「Files changed」タブ</strong>
+                <span>変えたところが緑（追加）と赤（削除）で出る</span>
+            </li>
+            <li>
+                <strong>気になる行にコメント</strong>
+                <span>行番号の横の「+」を押して書く</span>
+            </li>
+            <li>
+                <strong>「Review changes」を押す</strong>
+                <span>右上のボタン（画面の例）</span>
+            </li>
+            <li>
+                <strong>選んで「Submit review」</strong>
+                <span>良ければ Approve、直してほしければ Request changes</span>
+            </li>
+        </ol>
+        <figure class="gd-screen">
+            <figcaption>Review changes</figcaption>
+            <p class="gd-screen-text">ログイン画面を開いて、動きを確かめました。</p>
+            <dl class="gd-form">
+                <dt>○ Comment</dt><dd>意見だけ伝える</dd>
+                <dt>◉ Approve</dt><dd>マージしてよい</dd>
+                <dt>○ Request changes</dt><dd>直してからもう一度</dd>
+            </dl>
+            <p class="gd-screen-btn">Submit review</p>
+        </figure>
+    </div>
+    <p class="gd-note">コメントは具体的に、やさしく。直してほしいときは、どこをどう直すかまで書く。</p>
+</section>
+
+<section class="gd-sec" id="activity">
+    <p class="gd-label">// 03　活動ページ</p>
+    <h2>活動ページを作る</h2>
+    <div class="gd-grid gd-grid-2">
+        <div>
+            <h3 class="gd-sub">雛形を入れる</h3>
+            <ol class="gd-steps">
+                <li>
+                    <strong>Claude Code にスキルを入れる</strong>
+                    <span>手順は funITclub/claude-plugins の README</span>
+                </li>
+                <li>
+                    <strong>「活動ページを作って」と頼む</strong>
+                    <span><code>&lt;WG&gt;_activity</code> ができ、テストまで通る</span>
+                </li>
+                <li>
+                    <strong>Claude Code が無いとき</strong>
+                    <span>claude-plugins の <code>install.py</code> で雛形を写す</span>
+                </li>
+            </ol>
+        </div>
+        <div>
+            <h3 class="gd-sub">書いて載せる</h3>
+            <ol class="gd-steps">
+                <li>
+                    <strong><code>content.py</code> に紹介を書く</strong>
+                    <span>紹介と資料の題。構想資料は <code>slides.html</code></span>
+                </li>
+                <li>
+                    <strong>チケットは GitHub の Issue に書く</strong>
+                    <span>題名と本文は公開。名前・連絡先・秘密は書かない</span>
+                </li>
+                <li>
+                    <strong>マージして運営に伝える</strong>
+                    <span>登録されたら /edit/ で追加リンクを入れる</span>
+                </li>
+            </ol>
+        </div>
+    </div>
+</section>
+
+<section class="gd-sec" id="tickets">
+    <p class="gd-label">// 03　活動ページ</p>
+    <h2>チケットを書く</h2>
+    <div class="gd-grid gd-grid-2">
+        <div>
+            <h3 class="gd-sub">起票する</h3>
+            <ol class="gd-steps">
+                <li>
+                    <strong>「GitHub で新しいチケット」</strong>
+                    <span>活動ページから。フォームを選んで書く</span>
+                </li>
+                <li>
+                    <strong>Issues → New issue</strong>
+                    <span>リポジトリからでも同じフォームが開く</span>
+                </li>
+                <li>
+                    <strong>ボードからは Create new issue</strong>
+                    <span>「+ Add item」の下書きは活動ページに出ない</span>
+                </li>
+            </ol>
+        </div>
+        <div>
+            <h3 class="gd-sub">動かす・閉じる</h3>
+            <ol class="gd-steps">
+                <li>
+                    <strong>ボードで項目を入れる</strong>
+                    <span>優先度・期日・進捗率・プロジェクト</span>
+                </li>
+                <li>
+                    <strong>Issue を閉じる</strong>
+                    <span>ボードは「終了」、活動ページは完了に</span>
+                </li>
+                <li>
+                    <strong>5 分以内に活動ページに出る</strong>
+                    <span>題名と本文は公開。担当者は出ない</span>
+                </li>
+            </ol>
+        </div>
+    </div>
+</section>
+
+<section class="gd-sec" id="wbs">
+    <p class="gd-label">// 03　活動ページ</p>
+    <h2>作業の分け方と日程</h2>
+    <div class="gd-grid gd-grid-2">
+        <div>
+            <h3 class="gd-sub">WBS</h3>
+            <ol class="gd-steps">
+                <li>
+                    <strong>「Create sub-issue」で分ける</strong>
+                    <span>大きい作業の下に子のチケットを作る</span>
+                </li>
+                <li>
+                    <strong>ボードのタブ「WBS」</strong>
+                    <span>親ごとに子がまとまり、進み具合が出る</span>
+                </li>
+                <li>
+                    <strong>子にも開始日と期日を入れる</strong>
+                    <span>ガントチャートに作業ごとの横棒が出る</span>
+                </li>
+            </ol>
+        </div>
+        <div>
+            <h3 class="gd-sub">ガントチャート</h3>
+            <ol class="gd-steps">
+                <li>
+                    <strong>開始日と期日を入れる</strong>
+                    <span>Issue の右の Projects の欄で</span>
+                </li>
+                <li>
+                    <strong>ボードのタブ「ガントチャート」</strong>
+                    <span>開始日〜期日が横棒で並ぶ</span>
+                </li>
+                <li>
+                    <strong>横棒を動かして日程を直す</strong>
+                    <span>端を伸ばすと期日が変わる</span>
+                </li>
+            </ol>
+        </div>
+    </div>
+</section>
+
+<section class="gd-sec" id="commands">
+    <p class="gd-label">// 03　よく使う操作</p>
+    <h2>よく使う操作とコマンド</h2>
+    <table class="gd-table">
+        <thead><tr><th>やりたいこと</th><th>やり方</th></tr></thead>
+        <tbody>
+            <tr><td>サイトを起動する</td><td>F5（止めるのは Shift + F5）</td></tr>
+            <tr><td>テストを流す</td><td><code>python manage.py test</code></td></tr>
+            <tr><td>モデルを変えた</td><td><code>python manage.py makemigrations</code> → <code>migrate</code></td></tr>
+            <tr><td>管理画面のアカウントを作る</td><td><code>python manage.py createsuperuser</code></td></tr>
+            <tr><td>パッケージを足す</td><td><code>requirements.txt</code> に書き、<code>pip install -r requirements.txt</code></td></tr>
+            <tr><td>ターミナルを開く</td><td>「ターミナル」→「新しいターミナル」</td></tr>
+        </tbody>
+    </table>
+    <p class="gd-note">コマンドは Windows でも Mac でも同じ（作業部屋の中は Linux のため）。パッケージの版は homepage とそろえる（公開のとき合流するため）。</p>
+</section>
+
+{% include "home/guide/_rules.html" %}
+
+<section class="gd-sec" id="trouble">
+    <p class="gd-label">// 03　困ったとき</p>
+    <h2>よくあるつまずき</h2>
+    <table class="gd-table">
+        <thead><tr><th>こうなったら</th><th>こうする</th></tr></thead>
+        <tbody>
+            <tr><td>main のまま変更してしまった</td><td>そのまま「+ 新しいブランチの作成...」。変更は新しいブランチに移る</td></tr>
+            <tr><td>コミットでブランチ名を聞かれた</td><td>main のままだった。名前（例 add-login-page）を入れて進める</td></tr>
+            <tr><td>main に送ろうとして止められた</td><td>ブランチを作ってから送る（main への push は手元で止めている）</td></tr>
+            <tr><td>Test が赤い</td><td>PR の「Details」でエラーを見る。手元で <code>python manage.py test</code></td></tr>
+            <tr><td>マージしてよいか迷う</td><td>Test が緑で Approve をもらってから（仕組みでは止まらない）</td></tr>
+            <tr><td>no such table と出る</td><td>ターミナルで <code>python manage.py migrate</code></td></tr>
+            <tr><td>送れない（403）</td><td>「WG に参加」を済ませ、招待の Join を押したか確かめる</td></tr>
+        </tbody>
+    </table>
+</section>
+{% endblock %}

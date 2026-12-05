@@ -1,0 +1,23 @@
+{# 守ること 4 つ。00 概要と 03 開発の進め方の両方に出す #}
+<section class="gd-sec" id="rules">
+    <p class="gd-label">// ルール</p>
+    <h2>守ることは 4 つだけ</h2>
+    <div class="gd-grid gd-grid-2">
+        <div class="card gd-card">
+            <h3>main に直接 push しない</h3>
+            <p>必ずプルリクエストを出し、テストとレビューを通す。</p>
+        </div>
+        <div class="card gd-card">
+            <h3>パスワードや API キーを書かない</h3>
+            <p>消しても履歴に残り、WG の全員が見られる。<code>.env</code> に置く。</p>
+        </div>
+        <div class="card gd-card">
+            <h3>大学のアドレスを出さない</h3>
+            <p>学籍番号が公開されてしまう。コード・README・コミットのメールすべて。</p>
+        </div>
+        <div class="card gd-card">
+            <h3>送る前にテストを流す</h3>
+            <p><code>python manage.py test</code> が通ってから送る。</p>
+        </div>
+    </div>
+</section>

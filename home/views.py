@@ -16,7 +16,7 @@ from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
 from django.core.cache import cache
 from django.core.mail import BadHeaderError
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
@@ -207,9 +207,30 @@ class JoinView(NavMixin, TemplateView):
     nav = 'join'
 
 
+#: WG 立ち上げガイドの資料。並び順がそのまま番号（00〜04）と前後のリンクになる。
+#: 本文は home/templates/home/guide/<slug>.html に書く。
+GUIDE_DOCS = [
+    {'no': '00', 'slug': 'overview', 'title': '概要', 'who': '全員',
+     'summary': '全体の流れ、運営と WG の分担、守ること、WG のライフサイクル。',
+     'lead': 'テーマを決めてから、アプリを作って公開するまでの全体の流れ。役割とルール、どの資料を読めばよいかもここで。'},
+    {'no': '01', 'slug': 'repository', 'title': 'リポジトリの作り方と運用', 'who': '運営',
+     'summary': 'WG のリポジトリとチームの用意、サイトへの掲載、アプリの公開、メンバーの交代と終了。',
+     'lead': 'WG のリポジトリの作り方（非公開）、main の守り方、WG のチーム、サイトへの掲載、アプリの公開、メンバーの交代と終了。'},
+    {'no': '02', 'slug': 'setup', 'title': 'パソコンの準備', 'who': 'メンバー全員・初回だけ',
+     'summary': 'WG に参加してから、VS Code と Docker Desktop を入れ、サイトを起動するまでの 8 つの手順。',
+     'lead': 'サイトから WG に参加し、VS Code・Git・Docker Desktop を入れて、WG のサイトを起動するまで。8 つの手順を順番に。'},
+    {'no': '03', 'slug': 'development', 'title': '開発の進め方', 'who': 'メンバー全員',
+     'summary': '作業の始め方と終わり方、ブランチ → プルリクエスト → マージ、レビューのしかた、活動ページの作り方とチケットの書き方。',
+     'lead': '作業の始め方と終わり方、ブランチ → プルリクエスト → マージ、レビュー、活動ページとチケットの書き方。'},
+    {'no': '04', 'slug': 'architecture', 'title': 'アプリケーション構成', 'who': 'メンバー全員',
+     'summary': 'このサイトの中身。何がどこにあるか、公開ページと編集画面の違い、外につながる先。',
+     'lead': '公開サイト・編集画面・WG への参加を、1 つの Django アプリで動かしている。その中身と、外につながる先。'},
+]
+
+
 @method_decorator(login_not_required, name='dispatch')
 class GuideView(NavMixin, TemplateView):
-    """WG 立ち上げガイド（資料）の置き場。
+    """WG 立ち上げガイド（資料の一覧）。
 
     「WG に参加」の完了画面と確認のメールから案内する。ナビには置かない
     （メンバー向けで、初めて来た人に見せるページではないため）。
@@ -217,6 +238,33 @@ class GuideView(NavMixin, TemplateView):
 
     template_name = 'home/guide.html'
     nav = ''
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(docs=GUIDE_DOCS, **kwargs)
+
+
+@method_decorator(login_not_required, name='dispatch')
+class GuideDocView(NavMixin, TemplateView):
+    """WG 立ち上げガイドの資料 1 本（/guide/<slug>/）。以前は pptx を配っていた。"""
+
+    nav = ''
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        slugs = [doc['slug'] for doc in GUIDE_DOCS]
+        if kwargs['slug'] not in slugs:
+            raise Http404
+        index = slugs.index(kwargs['slug'])
+        context.update(
+            docs=GUIDE_DOCS,
+            doc=GUIDE_DOCS[index],
+            prev_doc=GUIDE_DOCS[index - 1] if index > 0 else None,
+            next_doc=GUIDE_DOCS[index + 1] if index + 1 < len(GUIDE_DOCS) else None,
+        )
+        return context
+
+    def get_template_names(self):
+        return [f'home/guide/{self.kwargs["slug"]}.html']
 
 
 @method_decorator(login_not_required, name='dispatch')

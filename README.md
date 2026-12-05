@@ -20,6 +20,7 @@ config/                設定（common / 本番 settings.py / 開発 settings_de
 home/                  公開サイトの6ページ＋作成中ページ（モデルは持たず、表示だけ）
   forms.py             参加フォーム（/join/apply/）。入力内容をメールで送るだけで DB には残さない（クラスへの招待は views.py）
   templates/home/      index / news_list / wg_list / work_list / join / join_apply / join_done / guide / coming_soon / blocked（403）
+    guide/             WG 立ち上げガイドの資料 00〜04（overview / repository / setup / development / architecture）。一覧と順番は views.py の GUIDE_DOCS
 news/                  お知らせ（モデル＋編集画面＋admin 登録）
 catalog/               WG紹介・成果物紹介（モデル＋編集画面＋admin 登録）
 wgjoin/                WG への参加（/wg/<id>/join/）。Classroom でメンバーか確かめ、Chat スペースに追加して GitHub のチームに登録する。参加の申し込みでのクラスへの招待もここ（google.py）
@@ -36,12 +37,10 @@ edit/                  編集画面の枠（ログイン・メニュー・共通
   templates/edit/      base（共通レイアウト）/ login / index（メニュー）
 templates/base.html    公開サイトのヘッダー・ナビ・フッター（編集画面では使わない）
 static/css/funitclub.css   デザイン一式（公開サイト・編集画面とも）
-static/guide/          WG 立ち上げガイドの資料（pptx 5 本）。/guide/ から配る
 deploy.txt             Azure へのデプロイ・本番環境の作成手順（az コマンド一式）
 startup.sh             App Service の起動コマンド（migrate → gunicorn）
 .github/workflows/     main への push で App Service にデプロイする（GitHub Actions）
 docs/                  補足資料（開発の手順・技術設計・セキュリティ対応一覧など）。デプロイの zip からは除外する
-  deck/                WG 立ち上げガイド（static/guide/*.pptx）を直すための道具と決まりごと
 .devcontainer/         開発環境（VS Code の Dev Container）の定義。デプロイの zip からは除外する
 .vscode/               VS Code の共通設定（起動構成・タスク）。デプロイの zip からは除外する
 ```
@@ -61,7 +60,8 @@ docs/                  補足資料（開発の手順・技術設計・セキュ
 | `/tea/sent/` | お茶会のリンクを送ったあとのページ |
 | `/coming-soon/` | 作成中プレースホルダ |
 | `/wg/<id>/join/` | WG に参加（大学のアドレスの確認メール → GitHub のログインで進む。設定がそろったときだけ出る） |
-| `/guide/` | WG 立ち上げガイド（資料 00〜04 の置き場）。ナビには出さず、参加の完了画面と確認のメールから案内する |
+| `/guide/` | WG 立ち上げガイド（資料 00〜04 の一覧）。ナビには出さず、参加の完了画面と確認のメールから案内する |
+| `/guide/<slug>/` | WG 立ち上げガイドの資料 1 本（`overview`・`repository`・`setup`・`development`・`architecture`）。以前は pptx を配っていたのを Web ページに移した |
 | `/robots.txt`・`/sitemap.xml` | 検索エンジン向け。サイトマップにはナビの公開ページと FE 対策の入口（`GATE_OPEN`）だけを載せ、編集画面・申し込みの途中・ほかのサブアプリは巡回から外す（`home/views.py`） |
 
 ここまでがログイン不要の公開ページ。以下はログイン必須。
@@ -134,7 +134,8 @@ WG 一覧の各カードの「WG に参加」から、**クラブのメンバー
 
 参加したところが、メンバーが**開発の手順に初めて触れる**ところになる。確認のメールと結果の画面の
 両方から `/guide/`（WG 立ち上げガイド）へ案内し、「次はパソコンの準備（資料 02）」と書いておく。
-資料は `static/guide/` にあり、直し方は [docs/deck/README.md](docs/deck/README.md)。
+資料は `home/templates/home/guide/` の HTML で、直すときはテンプレートを書き換える（部品の CSS は
+`static/css/funitclub.css` の「WG 立ち上げガイドの資料」）。食い違ったら README・`docs/development.md` を正とする。
 
 ### 表示の条件
 

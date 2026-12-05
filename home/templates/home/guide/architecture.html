@@ -1,0 +1,290 @@
+{% extends "home/guide/_base.html" %}
+
+{% block toc %}
+<li><a href="#overview">1 つの Django アプリと、外の 4 つ</a></li>
+<li><a href="#directories">8 つのまとまりで出来ている</a></li>
+<li><a href="#urls">認証が要るのは編集画面だけ</a></li>
+<li><a href="#data">DB にあるのは掲載内容と連絡先だけ</a></li>
+<li><a href="#request-public">リクエストの通り道 ①　公開ページ</a></li>
+<li><a href="#request-edit">リクエストの通り道 ②　編集画面</a></li>
+<li><a href="#contents">直す場所は 1 つ、HTML は触らない</a></li>
+<li><a href="#join">運営の手作業なしで、本人が入る</a></li>
+<li><a href="#mail">独自ドメインから、要るときだけ送る</a></li>
+<li><a href="#defense">持たない・通さない・気づく</a></li>
+<li><a href="#settings">3 ファイルに分け、既定は本番</a></li>
+<li><a href="#works">WG の成果が公表されるまで</a></li>
+<li><a href="#links">迷ったら、ここを見る</a></li>
+{% endblock %}
+
+{% block doc %}
+<section class="gd-sec" id="overview">
+    <p class="gd-label">// 全体像</p>
+    <h2>1 つの Django アプリと、外の 4 つ</h2>
+    <ol class="gd-flow">
+        <li><strong>利用者のブラウザ</strong><span>在学生・受験を考えている人・運営。ログインなしで見られる。</span></li>
+        <li><strong>Azure App Service</strong><span>funITclub<br>gunicorn → Django 5.2<br>静的ファイルは WhiteNoise</span></li>
+        <li><strong>PostgreSQL</strong><span>funITclub 専用のデータベース。掲載内容と運営の連絡先だけを置く。</span></li>
+    </ol>
+    <h3 class="gd-sub">App Service から呼ぶ外部サービス</h3>
+    <div class="gd-grid gd-grid-4">
+        <div class="card gd-card"><h3>Communication Services</h3><p>Azure のメール。SMTP リレー</p></div>
+        <div class="card gd-card"><h3>Google Classroom・Chat</h3><p>名簿・招待・Chat への追加</p></div>
+        <div class="card gd-card"><h3>GitHub App</h3><p>WG のチームに人を追加する</p></div>
+        <div class="card gd-card"><h3>Azure Key Vault</h3><p>シークレットの置き場</p></div>
+    </div>
+</section>
+
+<section class="gd-sec" id="directories">
+    <p class="gd-label">// ディレクトリ</p>
+    <h2>8 つのまとまりで出来ている</h2>
+    <table class="gd-table">
+        <tbody>
+            <tr><th><code>config/</code></th><td>設定（共通・本番・開発）、URL の入口、ミドルウェア</td></tr>
+            <tr><th><code>home/</code></th><td>公開サイトのページ・参加フォーム・作成中ページ</td></tr>
+            <tr><th><code>news/</code></th><td>お知らせ。モデルと編集画面を持つ</td></tr>
+            <tr><th><code>catalog/</code></th><td>WG 紹介と成果物紹介。モデルと編集画面を持つ</td></tr>
+            <tr><th><code>edit/</code></th><td>編集画面の枠、管理者（連絡先）、通知、定期点検</td></tr>
+            <tr><th><code>wgjoin/</code></th><td>WG への参加。Classroom・Chat・GitHub をつなぐ</td></tr>
+            <tr><th><code>works/</code>　<code>wg/</code></th><td>公表した成果物（countdown・fe）と、作っている途中の WG のアプリ</td></tr>
+            <tr><th><code>templates/</code>　<code>static/</code></th><td>公開サイトの共通レイアウトとデザイン一式</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<section class="gd-sec" id="urls">
+    <p class="gd-label">// URL</p>
+    <h2>認証が要るのは編集画面だけ</h2>
+    <div class="gd-grid gd-grid-2">
+        <div>
+            <h3 class="gd-sub">認証なし（公開）</h3>
+            <table class="gd-table">
+                <tbody>
+                    <tr><th><code>/</code></th><td>TOP</td></tr>
+                    <tr><th><code>/news/</code></th><td>お知らせの一覧</td></tr>
+                    <tr><th><code>/wg/</code>　<code>/works/</code></th><td>WG 一覧・成果物一覧</td></tr>
+                    <tr><th><code>/join/</code>　<code>/join/apply/</code></th><td>参加の案内と申し込みフォーム</td></tr>
+                    <tr><th><code>/tea/</code></th><td>お茶会</td></tr>
+                    <tr><th><code>/wg/&lt;id&gt;/join/</code></th><td>WG への参加（設定がそろったときだけ）</td></tr>
+                    <tr><th><code>/guide/</code></th><td>WG 立ち上げガイド（このページ）。参加のあとに案内する</td></tr>
+                    <tr><th><code>/&lt;名前&gt;/…</code></th><td>サブアプリ。一覧から辿ったときだけ開く</td></tr>
+                    <tr><th><code>/coming-soon/</code></th><td>URL が未設定のリンクの行き先</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div>
+            <h3 class="gd-sub">ログイン必須</h3>
+            <table class="gd-table">
+                <tbody>
+                    <tr><th><code>/edit/</code></th><td>編集のメニュー</td></tr>
+                    <tr><th><code>/edit/news/</code></th><td>お知らせの編集</td></tr>
+                    <tr><th><code>/edit/wg/</code>　<code>/edit/works/</code></th><td>WG 紹介・成果物紹介の編集</td></tr>
+                    <tr><th><code>/edit/login/</code></th><td>ログイン（公開サイトからはリンクしない）</td></tr>
+                    <tr><th><code>/admin/</code></th><td>テーブルの一覧・検索。遮断 IP の解除もここ</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="gd-note">既定はすべての画面がログイン必須。公開ページは <code>login_not_required</code> で外し、サブアプリにはさらに一覧からの通行証が要る（<code>config/gate.py</code>）。</p>
+</section>
+
+<section class="gd-sec" id="data">
+    <p class="gd-label">// データ</p>
+    <h2>DB にあるのは掲載内容と連絡先だけ</h2>
+    <table class="gd-table">
+        <thead><tr><th>モデル</th><th>テーブル</th><th>中身</th></tr></thead>
+        <tbody>
+            <tr><td><code>news.News</code></td><td><code>funitclub_news</code></td><td>掲載日・本文・バッジ・公開する。TOP に新しい順で 3 件。掲載日が未来なら出ない</td></tr>
+            <tr><td><code>catalog.Wg</code></td><td><code>funitclub_wg</code></td><td>識別子・名前・説明・状態・アプリの URL・追加リンク・GitHub のチーム・Chat スペース・表示順</td></tr>
+            <tr><td><code>catalog.Work</code></td><td><code>funitclub_work</code></td><td>種別・題名・説明・ライセンス・公開先の URL・表示順</td></tr>
+            <tr><td><code>edit.Administrator</code></td><td><code>funitclub_administrator</code></td><td>運営の連絡先。通知の宛先と、公開ページに出す問い合わせ先はここだけを見る</td></tr>
+            <tr><td><code>home.BlockedIp</code></td><td><code>funitclub_blocked_ip</code></td><td>遮断した IP・回数・期限。ミドルウェアが毎リクエスト参照する</td></tr>
+        </tbody>
+    </table>
+    <p class="gd-note">会員の名簿も、参加の申し込みの内容も持たない。テーブル名は <code>funitclub_</code> 接頭辞で固定してある。</p>
+</section>
+
+<section class="gd-sec" id="request-public">
+    <p class="gd-label">// リクエストの通り道 ①</p>
+    <h2>公開ページは、5 つとも素通りする</h2>
+    <p class="gd-lead">ログインは要らない。<code>login_not_required</code> が付いているため。サブアプリだけは、このあとに通行証の確認が入る。</p>
+    <ol class="gd-flow">
+        <li><strong>遮断 IP か</strong><span>登録済みの IP はここで 403。先へ進めない<br><code>config.middleware</code></span></li>
+        <li><strong>毎日の点検</strong><span>シークレットの期限を調べて通知する<br><code>config.middleware</code></span></li>
+        <li><strong>セッション</strong><span>Cookie を読む。本番だけ Secure<br><code>django.contrib</code></span></li>
+        <li><strong>CSRF と認証</strong><span>フォームのトークンを確かめる<br><code>django.contrib</code></span></li>
+        <li><strong>ログイン判定</strong><span>印が付いているので素通りする<br><code>auth.middleware</code></span></li>
+        <li><strong>ビュー</strong><span>ページの中身を作って返すところ<br><code>home / news / catalog / wgjoin / works / wg</code></span></li>
+    </ol>
+</section>
+
+<section class="gd-sec" id="request-edit">
+    <p class="gd-label">// リクエストの通り道 ②</p>
+    <h2>編集画面は、二重に閉じてある</h2>
+    <p class="gd-lead">01 〜 04 は公開ページとまったく同じ。違うのは 05 から先だけ。</p>
+    <ol class="gd-flow">
+        <li><strong>01 – 04　ここまでは同じ</strong><span>遮断 IP の確認・毎日の点検・セッション・CSRF と認証</span></li>
+        <li><strong>05　ログイン判定</strong><span><code>login_not_required</code> の印が無いので、ここで止められる<br><code>auth.middleware</code></span></li>
+    </ol>
+    <div class="gd-grid gd-grid-2">
+        <div class="card gd-card">
+            <h3>未ログインなら</h3>
+            <p><code>/edit/login/?next=...</code> へ送る。公開サイトには戻さない</p>
+        </div>
+        <div class="card gd-card">
+            <h3>ログイン済みなら</h3>
+            <p>編集画面のビューへ。そこで <code>EditorMixin</code> がもう一度確かめる</p>
+        </div>
+    </div>
+    <p class="gd-note">二重にしているのは、編集画面を足したときに保護を書き忘れても素通りにならないようにするため。</p>
+</section>
+
+<section class="gd-sec" id="contents">
+    <p class="gd-label">// 掲載内容</p>
+    <h2>直す場所は 1 つ、HTML は触らない</h2>
+    <ol class="gd-flow">
+        <li><strong>編集画面</strong><span><code>/edit/</code><br>ログインして、お知らせ・WG 紹介・成果物紹介を直す</span></li>
+        <li><strong>データベース</strong><span><code>funitclub_news</code><br><code>funitclub_wg</code><br><code>funitclub_work</code></span></li>
+        <li><strong>公開ページ</strong><span><code>/</code>　<code>/wg/</code>　<code>/works/</code><br>開くたびに DB から読み直す。TOP の件数も連動する</span></li>
+    </ol>
+    <div class="gd-grid gd-grid-3">
+        <div class="card gd-card"><h3>「公開する」を外す</h3><p>下書き扱い。一覧にも TOP の件数にも出ない</p></div>
+        <div class="card gd-card"><h3>掲載日が未来のお知らせ</h3><p>その日が来るまで出ない。予約投稿に使える</p></div>
+        <div class="card gd-card"><h3>URL が空欄のリンク</h3><p>作成中ページ（<code>/coming-soon/</code>）に流れる</p></div>
+    </div>
+    <p class="gd-note">サブアプリが出来たら、編集画面でその WG・成果物に URL を入れる。テンプレートの修正は要らない。</p>
+</section>
+
+<section class="gd-sec" id="join">
+    <p class="gd-label">// WG への参加</p>
+    <h2>運営の手作業なしで、本人が入る</h2>
+    <ol class="gd-steps">
+        <li>
+            <strong>大学のアドレスを入れる</strong>
+            <span>WG 一覧の「WG に参加」から。入力は DB にもログにも残さない</span>
+        </li>
+        <li>
+            <strong>Classroom で名簿を引く</strong>
+            <span>運営の権限で、クラブのクラスに居るかをアドレスで 1 人ずつ確かめる</span>
+        </li>
+        <li>
+            <strong>メールを送る</strong>
+            <span>画面はどちらも「送りました」。他人のアドレスでメンバーかを探れないように</span>
+        </li>
+        <li>
+            <strong>本人がリンクを開く</strong>
+            <span>署名付きで 1 時間だけ有効。使い捨て。アドレスは暗号化</span>
+        </li>
+        <li>
+            <strong>Chat に追加する</strong>
+            <span>ボタンを押すと運営の権限で WG のスペースへ。失敗時だけ運営に通知</span>
+        </li>
+        <li>
+            <strong>GitHub でログイン</strong>
+            <span>GitHub App が WG のチームに追加する。<code>wg-</code> で始まるチームだけ</span>
+        </li>
+    </ol>
+    <p class="gd-note">会員の情報はサイトに持たない。名簿は Classroom、参加の状態は GitHub のチームと Chat で分かる。</p>
+</section>
+
+<section class="gd-sec" id="mail">
+    <p class="gd-label">// メール</p>
+    <h2>独自ドメインから、要るときだけ送る</h2>
+    <div class="gd-grid gd-grid-2">
+        <div class="card gd-card">
+            <h3>送信の経路</h3>
+            <ul>
+                <li>Azure Communication Services の SMTP リレー</li>
+                <li>差出人は no-reply@funitclub.org（独自ドメイン）</li>
+                <li>認証は Entra アプリ。大学アカウントからは送れない</li>
+            </ul>
+        </div>
+        <div class="card gd-card">
+            <h3>申し込みは招待だけ</h3>
+            <ul>
+                <li>招待できたらサイトからは送らない</li>
+                <li>クラスにいる・送れないときは本人に 1 通</li>
+                <li>事務局への通知は送れなかったときだけ</li>
+            </ul>
+        </div>
+    </div>
+    <div class="gd-grid gd-grid-3">
+        <div class="card gd-card"><h3>秘密は Key Vault に置く</h3><p>App Service には参照だけを書く。取り出せるのはマネージド ID だけ</p></div>
+        <div class="card gd-card"><h3>なりすまし対策</h3><p>SPF・DKIM に加えて DMARC（p=none）を設定済み</p></div>
+        <div class="card gd-card"><h3>期限が来たら通知する</h3><p>シークレットは 2028-08-19 に失効。1 日 1 回の点検で知らせる</p></div>
+    </div>
+</section>
+
+<section class="gd-sec" id="defense">
+    <p class="gd-label">// 守りの設計</p>
+    <h2>持たない・通さない・気づく</h2>
+    <div class="gd-grid gd-grid-2">
+        <div class="card gd-card"><h3>編集画面は二重に閉じる</h3><p>ミドルウェアで既定を閉じ、編集の各ビューも Mixin で重ねる。公開ページだけ外してある</p></div>
+        <div class="card gd-card"><h3>連続送信した IP を遮断</h3><p>24 時間 → 7 日 → 恒久。判定は X-Forwarded-For の右端</p></div>
+        <div class="card gd-card"><h3>個人の情報を持たない</h3><p>申し込みも WG への参加も DB に残さない。名簿は Classroom にある</p></div>
+        <div class="card gd-card"><h3>異常は運営に届く</h3><p>IP 遮断・ログイン失敗・500。宛先は管理者テーブルから引く</p></div>
+    </div>
+</section>
+
+<section class="gd-sec" id="settings">
+    <p class="gd-label">// 設定</p>
+    <h2>3 ファイルに分け、既定は本番</h2>
+    <table class="gd-table">
+        <thead><tr><th>設定ファイル</th><th>中身</th></tr></thead>
+        <tbody>
+            <tr><td><code>config/settings_common.py</code></td><td>両方が読む共通部分。アプリ・ミドルウェア・テンプレート</td></tr>
+            <tr><td><code>config/settings.py</code></td><td>本番（既定）。PostgreSQL・WhiteNoise・Secure Cookie</td></tr>
+            <tr><td><code>config/settings_dev.py</code></td><td>開発。SQLite・DEBUG・.env の読み込み</td></tr>
+        </tbody>
+    </table>
+    <h3 class="gd-sub">開発と本番のちがい</h3>
+    <table class="gd-table">
+        <thead><tr><th></th><th>開発（手元）</th><th>本番（Azure）</th></tr></thead>
+        <tbody>
+            <tr><th>データベース</th><td>SQLite</td><td>PostgreSQL</td></tr>
+            <tr><th>静的ファイル</th><td>runserver</td><td>WhiteNoise</td></tr>
+            <tr><th>DEBUG</th><td>True</td><td>False</td></tr>
+            <tr><th>Cookie</th><td>通常</td><td>Secure</td></tr>
+            <tr><th>ログ</th><td>DEBUG・詳細</td><td>INFO</td></tr>
+        </tbody>
+    </table>
+    <p class="gd-note">手元で <code>manage.py</code> を叩くときは毎回 <code>--settings=config.settings_dev</code> を付ける（Dev Container の中では不要）。</p>
+</section>
+
+<section class="gd-sec" id="works">
+    <p class="gd-label">// WG の成果</p>
+    <h2>WG の成果が公表されるまで</h2>
+    <p class="gd-lead">作って、動かして、ホームページから辿れるようにする。人の手が要るのは最後だけ。</p>
+    <ol class="gd-steps">
+        <li>
+            <strong>開発 <span class="gd-tag">WG</span></strong>
+            <span>WG のリポジトリで作る。ブランチを切ってプルリクエストを出し、レビューを通してマージする。</span>
+        </li>
+        <li>
+            <strong>公開 <span class="gd-tag">自動</span></strong>
+            <span>マージすると homepage に取り込まれて公開される。ソースは非公開のまま。URL 直打ちでは開かず、一覧から辿る。</span>
+        </li>
+        <li>
+            <strong>掲載 <span class="gd-tag">WG</span></strong>
+            <span>ホームページの編集画面（/edit/）で、WG と成果物に URL を入れる。一覧から辿れるようになる。</span>
+        </li>
+    </ol>
+    <div class="notice">
+        <p class="notice-title">ホームページ自身の更新</p>
+        <p>main に push → GitHub Actions → App Service。こちらは運営が行う。掲載（3）は DB に入るだけなので、次のデプロイを待たずにすぐ公開ページへ出る。</p>
+    </div>
+</section>
+
+<section class="gd-sec" id="links">
+    <p class="gd-label">// まとめ</p>
+    <h2>迷ったら、ここを見る</h2>
+    <dl class="gd-links">
+        <dt>仕様と決めごと</dt>
+        <dd><a href="https://github.com/funITclub/homepage/blob/main/README.md" target="_blank" rel="noopener noreferrer">README.md</a>　何をなぜそうしたかは、すべてここに書いてある</dd>
+        <dt>Azure と本番設定</dt>
+        <dd><a href="https://github.com/funITclub/homepage/blob/main/deploy.txt" target="_blank" rel="noopener noreferrer">deploy.txt</a>　リソースの作成手順と az コマンド一式</dd>
+        <dt>開発環境の作り方</dt>
+        <dd><a href="https://github.com/funITclub/homepage/blob/main/docs/development.md" target="_blank" rel="noopener noreferrer">docs/development.md</a>　VS Code ＋ Docker Desktop で揃える</dd>
+    </dl>
+    <p class="gd-note">資料と食い違ったときは README.md を正とする。</p>
+</section>
+{% endblock %}
