@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load gate %}
+{% load gate static %}
 
 {% block title %}fun IT club — 佛教大学 通信教育課程 課外活動団体{% endblock %}
 
@@ -7,34 +7,24 @@
 <div class="container">
 
     <section class="hero">
-        <div>
-            <p class="hero-eyebrow">// fun IT club — 佛教大学 通信教育課程 課外活動団体</p>
-            <h1>ITで<span class="accent">つくる</span>、<br>仲間と<span class="accent">つながる</span>。</h1>
-            <p class="hero-lead">
-                プログラミング・データ分析・機械学習など、テーマごとのWGで実際に
-                手を動かして成果物を作る同好会です。オンライン完結・全国参加可。
-            </p>
-            {# 別タブで開く。成果物一覧のカードと同じく通行証を付ける。 #}
+        <div class="hero-text">
+            <h1>ITで<span class="accent">つくる</span>、<br>ゆる〜く<span class="accent">楽しむ</span>。</h1>
+        </div>
+
+        {# 問題集のリンク。ヒーローの下部（左下）に置く。別タブで開き、成果物一覧のカードと同じく通行証を付ける。 #}
+        <div class="hero-bottom">
             {% url 'fe:index' as fe_url %}
             <a class="hero-link" href="{{ fe_url|gate_link }}" target="_blank" rel="noopener noreferrer"><span class="badge badge-new">公開中</span><span class="hero-link-text">IPA基本情報技術者試験の問題集<i class="fas fa-arrow-right ms-2"></i></span></a>
         </div>
 
-        {# 件数は編集画面で登録した公開中のWG・成果物に連動する。 #}
-        <div class="stats">
-            <div class="stat card-with-link">
-                <div class="stat-num">{{ active_wg_count|stringformat:"02d" }}</div>
-                <div class="stat-label"><a class="card-link" href="{% url 'home:wg_list' %}">活動中のWG</a></div>
-            </div>
-            <div class="stat card-with-link">
-                <div class="stat-num">{{ work_count|stringformat:"02d" }}</div>
-                <div class="stat-label"><a class="card-link" href="{% url 'home:work_list' %}">公開済み成果物</a></div>
-            </div>
-            <div class="stat card-with-link">
-                <div class="stat-num">CC BY <span class="stat-num-version">4.0</span></div>
-                <div class="stat-label"><a class="card-link" href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener noreferrer license">サイトライセンス</a></div>
-            </div>
+        {# 飾りの絵。読み上げでは飛ばす。 #}
+        <div class="hero-art">
+            <img src="{% static 'img/hero-pair.webp' %}" alt="" width="2000" height="667">
         </div>
     </section>
+
+    {# サイトのライセンス。フッターではなく、TOP のトップイメージの下にだけ置く（1行あける）。 #}
+    {% include "_site_license.html" %}
 
     <section class="section">
         <div class="section-head">

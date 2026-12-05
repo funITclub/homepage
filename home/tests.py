@@ -661,13 +661,23 @@ class ExternalLinkTests(TestCase):
         self.assertIn(f'card-link" href="{reverse("home:join")}"', wg_html)
         self.assertIn('card-link" href="https://example.com/work"', work_html)
 
-    def test_top_stats_link_to_their_pages(self):
-        """TOP の活動サマリは、カード全体からそれぞれのページへ移動できる。"""
+    def test_top_has_no_summary_cards_or_lead(self):
+        """TOP のヒーローは見出し・絵・リンクだけ。件数のカード・紹介文・団体名の行は置かない。"""
         html = self.client.get(reverse('home:index')).content.decode()
+        hero = html.split('<section class="hero">')[1].split('</section>')[0]
 
-        self.assertIn(f'card-link" href="{reverse("home:wg_list")}"', html)
-        self.assertIn(f'card-link" href="{reverse("home:work_list")}"', html)
-        self.assertIn('card-link" href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank"', html)
+        self.assertNotIn('class="stat', hero)
+        self.assertNotIn('hero-lead', hero)
+        self.assertNotIn('課外活動団体', hero)
+        self.assertIn('hero-pair.webp', hero)
+
+    def test_club_description_is_in_the_header_not_the_footer(self):
+        html = self.client.get(reverse('home:index')).content.decode()
+        header = html.split('<header')[1].split('</header>')[0]
+        footer = html.split('<footer')[1].split('</footer>')[0]
+
+        self.assertIn('佛教大学 通信教育課程 課外活動団体', header)
+        self.assertNotIn('課外活動団体', footer)
 
     def test_work_link(self):
         Work.objects.create(category='Web App', title='外部あり', description='説明',
@@ -687,13 +697,14 @@ class ExternalLinkTests(TestCase):
         self.assertIn('IPA基本情報技術者試験の問題集', html)
 
     def test_site_license_is_shown(self):
-        """サイトのライセンスは TOP の活動サマリとフッターに出し、フッターの案内は別タブで開く。"""
+        """サイトのライセンスは TOP のトップイメージとお知らせのあいだに出し、案内は別タブで開く。フッターには置かない。"""
         html = self.client.get(reverse('home:index')).content.decode()
+        between = html.split('<section class="hero">')[1].split('</section>', 1)[1].split('// お知らせ')[0]
+        footer = html.split('<footer')[1].split('</footer>')[0]
 
-        self.assertIn('CC BY <span class="stat-num-version">4.0</span>', html)
-        self.assertIn('サイトライセンス', html)
         self.assertNotIn('成果物ライセンス', html)
-        self.assertIn('IPA の問題、第三者の素材、クラブのロゴは対象外です。', html)
+        self.assertIn('IPA の問題、第三者の素材、クラブのロゴは対象外です。', between)
+        self.assertNotIn('CC BY', footer)
         self.assertRegex(html, r'href="https://creativecommons\.org/licenses/by/4\.0/deed\.ja" target="_blank"')
 
 
