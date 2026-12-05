@@ -2,8 +2,8 @@
 // plan&check はヘッダーのメニューに出さず、このカードからだけ開く。計画は ID ごとに持つので、カードは ID ありのときだけ出す。
 //   ID あり：帯（総合正答率・直近の正答率・学習した日数・収録問題） → 「はじめる」のカード → 苦手分野・未着手・分野別・直近14日
 //            → みんなの集計（と合格の申告） → 問題メール
-//   ID なし：みんなの集計 → 問題メール（「はじめる」のカードは出さない）
-//            開いたときに ID の入力のポップアップ（IdPopup.tsx）を出す（「次回から表示しない」まで）
+//   ID なし：みんなの集計 → 「ID を登録する」の小さなリンク（/register/ へ。いちばん下）（「はじめる」のカードと問題メールは出さない）
+//            問題にはヘッダーのメニュー（1問1答・学習モード）から取り組むので、登録は目立たせない（ユーザーの指示）
 // 1問1答と学習モードのボタンは置かない（plan&check の計画の中分類か、ヘッダーのメニューから開く）。
 // ダッシュボードを開いたら、学習コーナーの中分類（corner.tsx）を忘れる。
 // 出題設定は1問1答の画面で変える。説明は「このアプリについて」にまとめる。
@@ -15,7 +15,6 @@ import { useMe } from './App'
 import { clearCorner } from './corner'
 import { api, type Dashboard as DashboardData, type Personal } from './api'
 import { Icon } from './Icon'
-import { IdPopup } from './IdPopup'
 import { MailSection } from './MailSection'
 import { LoadError, Loading } from './Status'
 import { useToast } from './toast'
@@ -34,8 +33,6 @@ export function Dashboard() {
 
   return (
     <>
-      {me.is_temporary && <IdPopup onEntered={() => void board.reload()} />}
-
       {data.personal && <PersonalStats personal={data.personal} questionTotal={data.question_total} />}
 
       <Summary data={data} temporary={me.is_temporary} onChange={() => void board.reload()} />
@@ -48,8 +45,11 @@ export function Dashboard() {
         </section>
       )}
 
-      {/* 問題メール（ID なしでも登録できる。答えた分は ID ありならその ID に、ID なしならみんなの集計にだけ） */}
-      <MailSection />
+      {/* 問題メール。ID 登録者だけ（答えた分はその ID の成績に残る） */}
+      {me.code && <MailSection />}
+
+      {/* ID の登録（ID なしのときだけ）。いちばん下に、目立たないリンクで置く */}
+      {!me.code && <RegisterLink />}
     </>
   )
 }
@@ -245,6 +245,16 @@ function PassReport({ data, onChange }: { data: DashboardData; onChange: () => v
         <button type="submit" className="btn btn-sm btn-primary" disabled={sending || !passedOn}>合格を申告する</button>
       </form>
       <div className="fe-muted small mt-2">合格者数に1人ぶん加わります。名前は表示されません。あとから取り消せます。</div>
+    </div>
+  )
+}
+
+/** 「ID を登録する」のリンク（ID なしのときだけ）。押すと /register/（できることのまとめと登録）へ移る。
+ *  問題にはヘッダーから取り組むので、カードにせず小さな文字のリンクにする */
+function RegisterLink() {
+  return (
+    <div className="fe-register-link small">
+      <Link to="/register/">ID を登録する</Link>
     </div>
   )
 }

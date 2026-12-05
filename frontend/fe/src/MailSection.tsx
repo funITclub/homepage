@@ -1,14 +1,12 @@
-// ダッシュボードの「問題メール」の欄。ID のあり・なしにかかわらず出す。
+// ダッシュボードの「問題メール」の欄。ID 登録者だけに出す（ID なしでは登録できない。api.MailAPI）。
 //
 // 9〜18時の毎時に、IPA 公開問題が3問ずつ届く。選ぶものは無く、受け取るか止めるかだけ。
-// ID で入って登録すれば、メールで答えた分をその ID の学習履歴に足す。ID なしで登録すれば、
-// みんなの集計にだけ数える（どちらになるかは、登録したときに ID で入っていたかで決まる）。
+// メールで答えた分をその ID の学習履歴に足す。
 // 未登録なら、アドレスを入れて確認のメールを送る（登録はメールのリンクの「受け取る」から）。
 // 登録済みならアドレスは変えられない。アドレスの変更と解除は、届いた問題メールの末尾の
-// リンクからだけできる（ID のあり・なしとも。画面からは解除しない）。
+// リンクからだけできる（画面からは解除しない）。
 
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
 
 import { api, type Mail } from './api'
 import { LoadError, Loading } from './Status'
@@ -57,16 +55,9 @@ function MailForm({ mail, onSaved }: { mail: Mail; onSaved: (mail: Mail) => void
         毎日9時から18時まで毎時、IPA の公開問題を3問ずつ送ります。
         メールの「この問題に答える」から答えると、正解と解説が出ます。
       </p>
-      {mail.with_id ? (
-        <p className="fe-muted small">
-          ID で入って登録しているので、問題はあなたの苦手な分野を重く選び、答えた分はこの ID の成績に記録されます。
-        </p>
-      ) : (
-        <p className="fe-muted small">
-          ID なしで登録すると、答えた分はみんなの集計にだけ数え、個人の成績には残りません。
-          成績に残したいときは、<Link to="/id/">ID で入って</Link>から登録してください。
-        </p>
-      )}
+      <p className="fe-muted small">
+        問題はあなたの苦手な分野を重く選び、答えた分はこの ID の成績に記録されます。
+      </p>
 
       {mail.registered ? (
         <>

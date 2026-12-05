@@ -89,7 +89,7 @@ export function GuidePage() {
           </p>
           <p>
             ID を作ると、解答の記録と分野ごとの理解度がその ID に残り、別の端末でも同じ ID を入れれば続きから使えます。
-            合格の申告は ID があるときだけ使えます。問題メールは ID なしでも受け取れますが、メールで答えた分が個人の成績に残るのは ID で登録したときだけです（ID なしならみんなの集計にだけ数えます）。ID を作る前の解答は引き継がれません。
+            合格の申告は ID があるときだけ使えます。問題メールも ID を登録した人だけが受け取れ、メールで答えた分はその ID の成績に残ります。ID を作る前の解答は引き継がれません。
           </p>
           <p>
             ID をお持ちの方の入口は <Link to="/id/">ID で入る（/fe/id/）</Link> です。
@@ -104,7 +104,7 @@ export function GuidePage() {
           <p>
             解答の記録は、ID ごとの成績が分からない形に集計して、みんなの集計の表示、問題の改善、クラブの活動紹介に使います。運営は ID ごとの記録を見られます。
           </p>
-          {!data.me.code && <Link to="/id/" className="btn btn-primary btn-sm">ID を作って記録を残す</Link>}
+          {!data.me.code && <Link to="/register/" className="btn btn-primary btn-sm">ID を作って記録を残す</Link>}
         </div>
       </section>
     </>

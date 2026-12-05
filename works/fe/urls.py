@@ -15,6 +15,8 @@ urlpatterns = [
     path('', app(entry='index'), name='index'),
     # ID で入る・作る・切り替える。ID で入っていれば（?switch でなければ）ダッシュボードへ戻す
     path('id/', app(entry='open'), name='id_entry'),
+    # ID を登録するとできることのまとめと、ID の登録。ダッシュボードの「ID を登録する」から開く
+    path('register/', app(entry='open'), name='register'),
     # 以前の ID ありの入口（マイページ）。ブックマークが残っていても困らないよう、入口へ送る
     # （サイト全体のログイン必須を外す。学習の画面と同じくログインなしで開けるように）
     path('mypage/', login_not_required(RedirectView.as_view(pattern_name='fe:index')), name='mypage'),

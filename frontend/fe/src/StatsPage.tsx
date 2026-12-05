@@ -41,7 +41,7 @@ export function StatsPage() {
         <>
           <section className="fe-section">
             <div className="fe-card fe-table-wrap">
-              <table className="fe-table">
+              <table className="fe-table fe-stats-table">
                 <thead>
                   <tr>
                     <th>分野</th>

@@ -449,6 +449,16 @@ body,
   min-width: 4rem;
 }
 
+/* 分野別正答率の表。スマホの幅では列が詰まって中分類などが1字ずつ折り返すので、
+   表に最小の幅を持たせて、外側（.fe-table-wrap）で横にずらして見せる */
+.fe-stats-table {
+  min-width: 36rem;
+}
+
+.fe-stats-table td:first-child {
+  white-space: nowrap;
+}
+
 /* ---- 履歴 ---- */
 
 .fe-filters {
@@ -1453,6 +1463,39 @@ body,
   font-weight: 800;
 }
 
+/* ID を登録するとできること（RegisterPage）。見出しと中身を1行ずつ積む */
+.fe-benefits {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1rem 1.25rem;
+  list-style: none;
+}
+
+.fe-benefits li {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.fe-benefits strong {
+  color: var(--fe-accent);
+}
+
+/* ダッシュボードのいちばん下の「ID を登録する」。問題にはヘッダーから取り組むので、目立たせない */
+.fe-register-link {
+  text-align: right;
+}
+
+.fe-register-link a {
+  color: var(--fe-muted);
+}
+
+/* 登録の欄の ID の決まり */
+.fe-register-rules {
+  margin: 0.75rem 0 0;
+  padding-left: 1.2rem;
+}
+
 /* スマホ幅。上の .fe-band-item より後に置かないと、元の指定に負ける */
 @media (max-width: 767.98px) {
   /* 帯は2列 */
@@ -1573,7 +1616,7 @@ body,
   justify-self: start;
 }
 
-/* ---- ID の入力のポップアップ（IdPopup）。ダッシュボードを開いたとき、ID なしなら出す ---- */
+/* ---- ID の入力のパネル（/id/ の EnterPage）。fe-popup-* はもとダッシュボードのポップアップの名残 ---- */
 
 .fe-popup {
   position: fixed;
@@ -1608,7 +1651,7 @@ body,
   color: var(--fe-text);
 }
 
-/* /id/（EnterPage）は、ポップアップと同じパネルをページの中に置く（背景を暗くせず、影も付けない） */
+/* /id/（EnterPage）は、パネルをページの中に置く（背景を暗くせず、影も付けない） */
 .fe-enter-panel {
   margin: 1rem auto;
   box-shadow: none;
@@ -1628,21 +1671,3 @@ body,
   margin-top: 1rem;
 }
 
-.fe-popup-check {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 1rem;
-  color: var(--fe-muted);
-  font-size: 0.9rem;
-  cursor: pointer;
-}
-
-.fe-popup-check-off {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.fe-popup-check .form-check-input {
-  margin: 0;
-}
