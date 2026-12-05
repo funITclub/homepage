@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 
 {% comment %}
-WG 立ち上げガイドの資料 1 本の枠。資料ごとのテンプレートは {% block toc %} に目次、
-{% block doc %} に本文を書く。本文の部品（手順・カード・表・画面の例）は
+WG 立ち上げガイドの資料 1 本の枠。資料ごとのテンプレートは {% block doc %} に本文を書く。
+目次は home/views.py の GUIDE_DOCS の sections から出す。本文の部品（手順・カード・表・画面の例）は
 static/css/funitclub.css の「WG 立ち上げガイドの資料」にまとめてある。
 
 資料の決まりごと（pptx だったころから同じ）
@@ -42,7 +42,9 @@ static/css/funitclub.css の「WG 立ち上げガイドの資料」にまとめ�
         <nav class="gd-toc" aria-label="目次">
             <p class="gd-label">// この資料の中身</p>
             <ol>
-                {% block toc %}{% endblock %}
+                {% for id, title in doc.sections %}
+                <li><a href="#{{ id }}">{{ title }}</a></li>
+                {% endfor %}
             </ol>
         </nav>
     </div>

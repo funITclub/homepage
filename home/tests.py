@@ -910,6 +910,13 @@ class GuideTests(TestCase):
             with self.subTest(slug=slug):
                 self.assertContains(response, reverse('home:guide_doc', args=[slug]))
 
+    def test_lists_sections_like_a_table_of_contents(self):
+        """一覧は目次の形。資料ごとに節を並べ、その節へ直接飛べる。"""
+        response = self.client.get(self.url)
+        self.assertContains(response, reverse('home:guide_doc', args=['setup']) + '#step7')
+        self.assertContains(response, '手順 7　リポジトリをクローンする')
+        self.assertContains(response, reverse('home:guide_doc', args=['repository']) + '#connect')
+
     def test_no_downloads(self):
         """資料は Web ページで読む。pptx は配らない。"""
         response = self.client.get(self.url)
