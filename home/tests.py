@@ -1,12 +1,11 @@
+import re
 import time
 from datetime import timedelta
-from pathlib import Path
 from unittest import mock
 
 from django import forms
 from django.conf import settings
 from django.core import mail
-from django.templatetags.static import static
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.utils import timezone
@@ -907,29 +906,50 @@ class GuideTests(TestCase):
 
     def test_links_to_every_document(self):
         response = self.client.get(self.url)
-        for name in ['00_概要', '01_リポジトリの作り方と運用',
-                     '02_パソコンの準備', '03_開発の進め方',
-                     '04_アプリケーション構成']:
-            with self.subTest(name=name):
-                self.assertContains(response, static(f'guide/{name}.pptx'))
+        for slug in ['overview', 'repository', 'setup', 'development', 'architecture']:
+            with self.subTest(slug=slug):
+                self.assertContains(response, reverse('home:guide_doc', args=[slug]))
 
-    def test_documents_are_saved_under_their_own_names(self):
-        """本番では URL にハッシュが入るので、保存名を download で指定しておく。"""
+    def test_no_downloads(self):
+        """資料は Web ページで読む。pptx は配らない。"""
         response = self.client.get(self.url)
-        for name in ['00_概要', '01_リポジトリの作り方と運用',
-                     '02_パソコンの準備', '03_開発の進め方',
-                     '04_アプリケーション構成']:
-            with self.subTest(name=name):
-                self.assertContains(response, f'download="{name}.pptx"')
+        self.assertNotContains(response, '.pptx')
+        self.assertNotContains(response, 'download=')
 
-    def test_documents_are_in_place(self):
-        """テンプレートのリンク先が実際にあること（資料を移動したら気づけるように）。"""
-        for path in settings.STATICFILES_DIRS:
-            for name in ['00_概要', '01_リポジトリの作り方と運用',
-                         '02_パソコンの準備', '03_開発の進め方',
-                         '04_アプリケーション構成']:
-                with self.subTest(name=name):
-                    self.assertTrue((Path(path) / 'guide' / f'{name}.pptx').exists())
+    def test_every_document_opens_without_login(self):
+        for no, slug, title in [('00', 'overview', '概要'),
+                                ('01', 'repository', 'リポジトリの作り方と運用'),
+                                ('02', 'setup', 'パソコンの準備'),
+                                ('03', 'development', '開発の進め方'),
+                                ('04', 'architecture', 'アプリケーション構成')]:
+            with self.subTest(slug=slug):
+                response = self.client.get(reverse('home:guide_doc', args=[slug]))
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, f'<h1>{title}</h1>', html=True)
+                self.assertContains(response, f'WG 立ち上げガイド {no}')
+
+    def test_unknown_document_is_404(self):
+        response = self.client.get(reverse('home:guide_doc', args=['nothing']))
+        self.assertEqual(response.status_code, 404)
+
+    def test_documents_link_to_each_other_in_order(self):
+        """前後の資料へ進める。最初と最後は一覧へ戻る。"""
+        first = self.client.get(reverse('home:guide_doc', args=['overview']))
+        self.assertContains(first, reverse('home:guide_doc', args=['repository']))
+        setup = self.client.get(reverse('home:guide_doc', args=['setup']))
+        self.assertContains(setup, 'class="gd-pager-prev" href="%s"' % reverse('home:guide_doc', args=['repository']))
+        self.assertContains(setup, 'class="gd-pager-next" href="%s"' % reverse('home:guide_doc', args=['development']))
+        last = self.client.get(reverse('home:guide_doc', args=['architecture']))
+        self.assertContains(last, 'class="gd-pager-next" href="%s"' % self.url)
+
+    def test_table_of_contents_points_to_sections(self):
+        """目次のリンク先（#id）が、どれも同じページにあること。"""
+        for slug in ['overview', 'repository', 'setup', 'development', 'architecture']:
+            with self.subTest(slug=slug):
+                html = self.client.get(reverse('home:guide_doc', args=[slug])).content.decode()
+                ids = set(re.findall(r'id="([^"]+)"', html))
+                for target in re.findall(r'href="#([^"]+)"', html):
+                    self.assertIn(target, ids)
 
     def test_not_in_the_nav(self):
         """メンバー向けのページなので、初めて来た人に見せるナビには出さない。"""

@@ -3,8 +3,8 @@
 funITclub のリポジトリ（この homepage と、各 WG のリポジトリ）で共通の開発環境と手順。
 アプリのインストールに慣れていない人でも進められるように、クリックする場所まで書いてある。
 
-同じ内容をスライドにした資料（WG 立ち上げガイド 00〜03）が
-<https://funitclub.org/guide/> にある。画面の写真つきで追いたいときはそちらを。
+同じ内容を手順ごとに区切った資料（WG 立ち上げガイド 00〜04）が
+<https://funitclub.org/guide/> にある（Web ページ。中身は `home/templates/home/guide/`）。
 食い違ったときは、この文書を正とする。
 
 ## しくみ（最初に読む）
@@ -324,7 +324,7 @@ VS Code のユーザー設定に置く。
 ## 14. 運営の作業に使うものを入れる（運営向け・初回だけ）
 
 メンバーの開発は 1〜7 の 3 つ（VS Code・Git・Docker Desktop）で足りる。ここから先は、本番の
-設定・デプロイ・資料づくりをする**運営だけ**が手元の PC に入れるもの。作業部屋（コンテナ）の
+設定・デプロイをする**運営だけ**が手元の PC に入れるもの。作業部屋（コンテナ）の
 中ではなく、PC 本体に入れる。
 
 | 入れるもの | 何に使う | 要るとき |
@@ -332,7 +332,6 @@ VS Code のユーザー設定に置く。
 | Azure CLI（`az`）＋ 拡張機能 `communication` | 本番（App Service・Key Vault・DNS・ACS）の確認と設定 | [deploy.txt](../deploy.txt) の手順を流すとき |
 | GitHub CLI（`gh`） | Actions のシークレット・ログ、org とリポジトリの確認 | シークレットを入れる・デプロイのログを見るとき |
 | Python 3.11 ＋ `venv` | コンテナを使わずに手元で動かす。`wgjoin_google_authorize` を流す | 運営の Google の許可を取り直すとき |
-| `python-pptx` ＋ Keynote | WG 立ち上げガイド（`static/guide/*.pptx`）の文字の差し替えと PDF の確認 | 資料を直すとき（[deck/README.md](deck/README.md)） |
 | Claude Code ＋ funITclub のプラグイン | FE の問題づくり、WG の活動ページ（wg-activity スキル） | 問題集や活動ページを作るとき |
 
 手順は Mac（Homebrew を使う）を基本に書き、Windows の違いを添える。
@@ -433,18 +432,7 @@ python manage.py createsuperuser --settings=config.settings_dev
 python manage.py sendtestemail <確認用のアドレス> --settings=config.settings_dev
 ```
 
-### 14-5. 資料を直す道具（python-pptx・Keynote）
-
-```bash
-source venv/bin/activate
-pip install python-pptx
-```
-
-`python-pptx` は資料を直すときにしか使わないので、`requirements.txt` には入れていない
-（本番に載せない）。PDF に書き出して見た目を確かめるのは Keynote（Mac の App Store から無料）。
-Windows では `topdf.sh` が使えないので、PowerPoint で開いて目で確かめる。
-
-### 14-6. Claude Code とプラグイン
+### 14-5. Claude Code とプラグイン
 
 ```bash
 curl -fsSL https://claude.ai/install.sh | bash
@@ -463,13 +451,12 @@ Windows：PowerShell で `irm https://claude.ai/install.ps1 | iex`。デスク�
 
    入れたあとに Claude Code を開き直す。
 
-### 14-7. まとめて確かめる
+### 14-6. まとめて確かめる
 
 ```bash
 az version --query '"azure-cli"' && az extension show --name communication --query version
 gh auth status
 venv/bin/python --version
-venv/bin/python -c "import pptx; print('python-pptx ok')"
 claude --version
 ```
 

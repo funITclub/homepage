@@ -1,0 +1,428 @@
+{% extends "home/guide/_base.html" %}
+
+{% block toc %}
+<li><a href="#tasks">WG が立ち上がったらやること</a></li>
+<li><a href="#publish-wg">手順 1　まずサイトに「準備中」で載せる</a></li>
+<li><a href="#create">手順 2　テンプレートからリポジトリを作る</a></li>
+<li><a href="#protect">補足　main はテンプレートの仕組みで守る</a></li>
+<li><a href="#team">手順 3　WG のチームを作って権限を付ける</a></li>
+<li><a href="#connect">手順 4　WG紹介にチームと Chat を入れる</a></li>
+<li><a href="#join">メンバーの参加は自動</a></li>
+<li><a href="#watch">手順 5　メンバーの交代と、WG の終了</a></li>
+<li><a href="#deploy">アプリは homepage の中で動かす</a></li>
+<li><a href="#deploy-github">登録 ①　GitHub でやること</a></li>
+<li><a href="#deploy-homepage">登録 ②　homepage でやること・確かめ方</a></li>
+<li><a href="#deploy-care">同じアプリで動かすので、3 つに気をつける</a></li>
+{% endblock %}
+
+{% block doc %}
+<section class="gd-sec" id="tasks">
+    <p class="gd-label">// 01　運営の作業</p>
+    <h2>WG が立ち上がったらやること</h2>
+    <ol class="gd-steps">
+        <li>
+            <strong>載せる <span class="gd-tag">すぐ</span></strong>
+            <span>立ち上げたらすぐ、サイトに「準備中」で載せる</span>
+        </li>
+        <li>
+            <strong>作る <span class="gd-tag">一度だけ</span></strong>
+            <span>テンプレートからリポジトリを作る（非公開）</span>
+        </li>
+        <li>
+            <strong>チーム <span class="gd-tag">一度だけ</span></strong>
+            <span>WG のチームを作り、リポジトリに Write を付ける</span>
+        </li>
+        <li>
+            <strong>つなぐ <span class="gd-tag">一度だけ</span></strong>
+            <span>WG紹介にチーム名を入れる。参加ボタンが出る</span>
+        </li>
+        <li>
+            <strong>見守る <span class="gd-tag">そのつど</span></strong>
+            <span>活動ページを登録。抜けた人を外し、終わったらアーカイブ</span>
+        </li>
+    </ol>
+</section>
+
+<section class="gd-sec" id="publish-wg">
+    <p class="gd-label">// 01　手順 1　載せる</p>
+    <h2>まずサイトに「準備中」で載せる</h2>
+    <div class="gd-split">
+        <ol class="gd-steps">
+            <li>
+                <strong>funitclub.org/edit/ にログイン</strong>
+                <span>編集画面は公開サイトからリンクしていない</span>
+            </li>
+            <li>
+                <strong>「WG紹介」→「WGを追加」</strong>
+            </li>
+            <li>
+                <strong>画面の例のように入れる</strong>
+                <span>状態は「準備中」。GitHub のチームは空欄のまま</span>
+            </li>
+            <li>
+                <strong>「追加する」を押す</strong>
+                <span>WG 一覧に「準備中」のカードが出る</span>
+            </li>
+            <li>
+                <strong>チーム名はあとで入れる</strong>
+                <span>リポジトリとチームを作ってから（<a href="#connect">手順 4</a>）</span>
+            </li>
+        </ol>
+        <figure class="gd-screen">
+            <figcaption>funitclub.org/edit/wg/add/</figcaption>
+            <dl class="gd-form">
+                <dt>識別子</dt><dd>WG-04</dd>
+                <dt>名前</dt><dd>カウントダウン</dd>
+                <dt>説明</dt><dd>2〜3 行で、何を作る WG か</dd>
+                <dt>状態</dt><dd>準備中 ▾</dd>
+                <dt>Webアプリの URL</dt><dd class="is-empty">（空欄のまま）</dd>
+                <dt>追加リンクの名前</dt><dd class="is-empty">（空欄のまま）</dd>
+                <dt>GitHub のチーム</dt><dd class="is-empty">（あとで入れる）</dd>
+                <dt>公開する</dt><dd>☑</dd>
+            </dl>
+            <p class="gd-screen-btn">追加する</p>
+        </figure>
+    </div>
+</section>
+
+<section class="gd-sec" id="create">
+    <p class="gd-label">// 01　手順 2　作る</p>
+    <h2>テンプレートからリポジトリを作る</h2>
+    <div class="gd-split">
+        <ol class="gd-steps">
+            <li>
+                <strong>wg-template を開く</strong>
+                <span><a href="https://github.com/funITclub/wg-template" target="_blank" rel="noopener noreferrer">github.com/funITclub/wg-template</a></span>
+            </li>
+            <li>
+                <strong>「Use this template」を押す</strong>
+                <span>右上の緑のボタン →「Create a new repository」</span>
+            </li>
+            <li>
+                <strong>Owner を funITclub にする</strong>
+                <span>自分のアカウントのままにしない</span>
+            </li>
+            <li>
+                <strong>名前を <code>wg-&lt;名前&gt;</code> にする</strong>
+                <span>英小文字とハイフン（例 <code>wg-countdown</code>）</span>
+            </li>
+            <li>
+                <strong>Private を選んで作る</strong>
+                <span>WG のチームの人だけが見られる</span>
+            </li>
+        </ol>
+        <figure class="gd-screen">
+            <figcaption>Create a new repository</figcaption>
+            <dl class="gd-form">
+                <dt>Owner *</dt><dd>funITclub ▾</dd>
+                <dt>Repository name *</dt><dd>wg-countdown</dd>
+                <dt>Description</dt><dd>カウントダウンのアプリを作る WG</dd>
+                <dt>公開範囲</dt><dd>○ Public　◉ <strong>Private</strong></dd>
+            </dl>
+            <p class="gd-screen-btn">Create repository</p>
+        </figure>
+    </div>
+</section>
+
+<section class="gd-sec" id="protect">
+    <p class="gd-label">// 01　補足　main の守り方</p>
+    <h2>main はテンプレートの仕組みで守る</h2>
+    <div class="gd-grid gd-grid-2">
+        <div class="card gd-card">
+            <h3>VS Code の設定</h3>
+            <p>main のままコミットしようとすると、新しいブランチを作るように促す。</p>
+            <p class="gd-when"><code>.vscode/settings.json</code>（git.branchProtection）</p>
+        </div>
+        <div class="card gd-card">
+            <h3>Git のフック</h3>
+            <p>main への push を、送る前に手元で止める。作業部屋を作るときに自動で有効になる。</p>
+            <p class="gd-when"><code>.githooks/pre-push</code></p>
+        </div>
+    </div>
+    <div class="notice">
+        <p class="notice-title">運営の作業はない</p>
+        <p>
+            どちらも wg-template に入っているので、テンプレートから作れば最初から効いている。
+            GitHub の側で強制するルール（Rulesets）は、無料プランでは非公開のリポジトリに掛けられない。
+            有料の Team プラン（教育機関向けの無料アップグレードもある）にしたら足す（手順は wg-template の README）。
+        </p>
+    </div>
+    <p class="gd-note">どちらも外そうと思えば外せる。「うっかり main に入れる」を防ぐためのもの。PR・レビュー・テストはそのまま使える。</p>
+</section>
+
+<section class="gd-sec" id="team">
+    <p class="gd-label">// 01　手順 3　チーム</p>
+    <h2>WG のチームを作って権限を付ける</h2>
+    <div class="gd-split">
+        <ol class="gd-steps">
+            <li>
+                <strong>チームを作る</strong>
+                <span>org の「Teams」→「New team」。名前は <code>wg-&lt;名前&gt;</code></span>
+            </li>
+            <li>
+                <strong>公開範囲は Visible</strong>
+                <span>作った運営は maintainer で入る。そのままでよい</span>
+            </li>
+            <li>
+                <strong>リポジトリにチームを付ける</strong>
+                <span>Settings →「Collaborators and teams」→「Add teams」</span>
+            </li>
+            <li>
+                <strong>役割は「Write」</strong>
+                <span>チームを選び、Write で追加する（画面の例）</span>
+            </li>
+            <li>
+                <strong>メンバーは入れない</strong>
+                <span>本人がサイトの「WG に参加」から入る</span>
+            </li>
+        </ol>
+        <figure class="gd-screen">
+            <figcaption>Settings › Collaborators and teams</figcaption>
+            <p class="gd-screen-head">Manage access　<span class="gd-screen-chip">Add people</span> <span class="gd-screen-chip is-on">Add teams</span></p>
+            <dl class="gd-form">
+                <dt>wg-countdown</dt><dd>Team · 3 members　<strong>Role: Write ▾</strong></dd>
+            </dl>
+        </figure>
+    </div>
+    <div class="notice">
+        <p class="notice-title">人ごとではなく、チームに 1 回だけ付ける</p>
+        <p>メンバーは本人が「WG に参加」から入る。運営はチームに人を入れない。抜けた人・卒業した人を外すのは運営（<a href="#watch">手順 5</a>）。</p>
+    </div>
+</section>
+
+<section class="gd-sec" id="connect">
+    <p class="gd-label">// 01　手順 4　つなぐ</p>
+    <h2>WG紹介にチームと Chat を入れる</h2>
+    <div class="gd-split">
+        <ol class="gd-steps">
+            <li>
+                <strong>「WG紹介」→ その WG の「編集」</strong>
+                <span>funitclub.org/edit/ にログインして</span>
+            </li>
+            <li>
+                <strong>チームと Chat スペースを入れる</strong>
+                <span>チーム名と、Google Chat で作ったスペースの URL</span>
+            </li>
+            <li>
+                <strong>「保存する」を押す</strong>
+                <span>カードに「WG に参加」が出る（画面の例）</span>
+            </li>
+            <li>
+                <strong>その後の掲載は WG が行う</strong>
+                <span>活動ページ・アプリの URL と「活動中」。ログイン情報は Classroom</span>
+            </li>
+        </ol>
+        <figure class="gd-screen">
+            <figcaption>funitclub.org/wg/</figcaption>
+            <p class="gd-screen-head"><span class="gd-screen-chip">準備中</span> WG-04</p>
+            <p class="gd-screen-title">カウントダウン</p>
+            <p class="gd-screen-text">2〜3 行で、何を作る WG か</p>
+            <p class="gd-screen-btn">WG に参加</p>
+            <p class="gd-screen-text">↑ チーム名を入れると出る</p>
+        </figure>
+    </div>
+    <p class="gd-note">「準備中」のままでも参加できる。アプリができたら WG が「活動中」に変える（TOP の件数も連動する）。</p>
+</section>
+
+<section class="gd-sec" id="join">
+    <p class="gd-label">// 01　参加のしくみ</p>
+    <h2>メンバーの参加は自動</h2>
+    <ol class="gd-flow">
+        <li><strong>アドレスを入れる</strong><span>本人が「WG に参加」で大学のアドレスを入れる</span></li>
+        <li><strong>名簿で確かめる</strong><span>Classroom のクラブのクラスにいるか（運営の許可で読む）</span></li>
+        <li><strong>メールのリンク</strong><span>アドレスの持ち主だと確かめる</span></li>
+        <li><strong>Chat とチームに追加</strong><span>Chat に追加。GitHub でログインしてチームへ</span></li>
+    </ol>
+    <div class="gd-grid gd-grid-3">
+        <div class="card gd-card">
+            <h3>運営の作業は開設のときだけ</h3>
+            <p>チームと Chat スペースを作ってサイトに登録すれば、あとは本人が進める。失敗したときだけ通知が届く。</p>
+        </div>
+        <div class="card gd-card">
+            <h3>個人の情報は残らない</h3>
+            <p>アドレスも GitHub のユーザー名も、サイトは保存もログ出力もしない。メンバーかどうかは画面に出さず、メールで本人にだけ伝える。</p>
+        </div>
+        <div class="card gd-card">
+            <h3>運営が替わったら</h3>
+            <p>名簿・招待・Chat の許可は運営（クラスの先生）のアカウント。替わったら許可し直す（deploy.txt）。</p>
+        </div>
+    </div>
+</section>
+
+<section class="gd-sec" id="watch">
+    <p class="gd-label">// 01　手順 5　見守る</p>
+    <h2>メンバーの交代と、WG の終了</h2>
+    <div class="gd-grid gd-grid-2">
+        <div>
+            <h3 class="gd-sub">メンバーが抜けたら</h3>
+            <ol class="gd-steps">
+                <li>
+                    <strong>WG を抜けた人</strong>
+                    <span>チームの「Members」から外す</span>
+                </li>
+                <li>
+                    <strong>卒業・退部なら org から外す</strong>
+                    <span>org の「People」→ その人 →「Remove from organization」。チームからも外れる</span>
+                </li>
+                <li>
+                    <strong>Classroom・Chat からも外す</strong>
+                    <span>Classroom を外さないと「WG に参加」を通れる</span>
+                </li>
+            </ol>
+        </div>
+        <div>
+            <h3 class="gd-sub">WG が終わったら</h3>
+            <ol class="gd-steps">
+                <li>
+                    <strong>サイトの WG 紹介を直す</strong>
+                    <span>記録として残すか、「公開する」を外すか決める</span>
+                </li>
+                <li>
+                    <strong>リポジトリをアーカイブ</strong>
+                    <span>Settings のいちばん下 →「Archive this repository」。チームは消してよい</span>
+                </li>
+                <li>
+                    <strong>公開を止める</strong>
+                    <span><code>wg-apps.yml</code> から外す。DB のテーブルは残るので別に消す</span>
+                </li>
+            </ol>
+        </div>
+    </div>
+</section>
+
+<section class="gd-sec" id="deploy">
+    <p class="gd-label">// 01　公開</p>
+    <h2>アプリは homepage の中で動かす</h2>
+    <ol class="gd-flow">
+        <li><strong>GitHub</strong><span><code>wg-&lt;名前&gt;</code><br>WG のリポジトリ（非公開）</span></li>
+        <li><strong>GitHub Actions</strong><span>main への push で起動</span></li>
+        <li><strong>homepage</strong><span>取り込んで zip を作る</span></li>
+        <li><strong>Azure</strong><span>App Service: funITclub<br><code>wg/&lt;名前&gt;/</code></span></li>
+    </ol>
+    <div class="gd-grid gd-grid-3">
+        <div class="card gd-card">
+            <h3>/&lt;名前&gt;/… で動く</h3>
+            <p>一覧から辿って開く。</p>
+        </div>
+        <div class="card gd-card">
+            <h3>デプロイ時だけ取り込む</h3>
+            <p>公表したら <code>works/</code> へ移す。</p>
+        </div>
+        <div class="card gd-card">
+            <h3>同じアプリの中</h3>
+            <p>homepage の画面・PostgreSQL・Key Vault。WG のアプリも同じものを使う。</p>
+        </div>
+    </div>
+</section>
+
+<section class="gd-sec" id="deploy-github">
+    <p class="gd-label">// 01　公開　登録 ①</p>
+    <h2>GitHub でやること（WG ごと一度だけ）</h2>
+    <div class="gd-grid gd-grid-2">
+        <div>
+            <h3 class="gd-sub">① アプリをこのリポジトリに入れる</h3>
+            <ol class="gd-steps">
+                <li>
+                    <strong>Developer settings を開く</strong>
+                    <span>github.com/funITclub → 上のタブ「Settings」→ 左メニューのいちばん下</span>
+                </li>
+                <li>
+                    <strong>App の設定に入る</strong>
+                    <span>「GitHub Apps」→ 一覧の funitclub-wg-deploy の右の「Edit」</span>
+                </li>
+                <li>
+                    <strong>リポジトリを足す</strong>
+                    <span>左の「Install App」→ funITclub の歯車 → <code>wg-&lt;名前&gt;</code> を選び「Save」</span>
+                </li>
+            </ol>
+        </div>
+        <div>
+            <h3 class="gd-sub">② 鍵とシークレットを登録する</h3>
+            <ol class="gd-steps">
+                <li>
+                    <strong>App の設定に戻って pem を作る</strong>
+                    <span>①の「Edit」の画面へ戻る →「Credentials」→「Key pairs」→「New key」</span>
+                </li>
+                <li>
+                    <strong>WG の Secrets を開く</strong>
+                    <span>WG のリポジトリ →「Settings」→ 左の「Secrets and variables」→「Actions」</span>
+                </li>
+                <li>
+                    <strong>2 つ入れる</strong>
+                    <span>「New repository secret」を 2 回押して、下の名前で登録する</span>
+                </li>
+            </ol>
+        </div>
+    </div>
+    <div class="notice">
+        <p>
+            名前は <code>HOMEPAGE_DEPLOY_APP_ID</code>（App の「General」に出ている数字）と
+            <code>HOMEPAGE_DEPLOY_PRIVATE_KEY</code>（.pem の中身）。登録したら手元の .pem は消す。
+        </p>
+    </div>
+</section>
+
+<section class="gd-sec" id="deploy-homepage">
+    <p class="gd-label">// 01　公開　登録 ②</p>
+    <h2>homepage でやること・確かめ方</h2>
+    <div class="gd-grid gd-grid-2">
+        <div>
+            <h3 class="gd-sub">homepage でやること</h3>
+            <ol class="gd-steps">
+                <li>
+                    <strong><code>wg-apps.yml</code> に足す</strong>
+                    <span>WG のマージ後に push。<code>/&lt;名前&gt;/activity/</code> が生える</span>
+                </li>
+                <li>
+                    <strong>掲載は WG が /edit/ で</strong>
+                    <span>ログイン情報は Classroom に掲示してある</span>
+                </li>
+                <li>
+                    <strong>公表するときは works へ</strong>
+                    <span><code>wg-apps.yml</code> の <code>as</code> を <code>works</code> に変える（URL はそのまま）</span>
+                </li>
+            </ol>
+        </div>
+        <div>
+            <h3 class="gd-sub">できたか確かめる</h3>
+            <ol class="gd-steps">
+                <li>
+                    <strong>WG の Actions</strong>
+                    <span>マージの 10 秒後に緑。homepage のデプロイを呼べたということ</span>
+                </li>
+                <li>
+                    <strong>homepage の Actions</strong>
+                    <span>5〜9 分で緑。ここが赤いときは公開されていない</span>
+                </li>
+                <li>
+                    <strong>WG 一覧から開く</strong>
+                    <span>直打ちでは開かない。カードのボタンから辿る</span>
+                </li>
+            </ol>
+        </div>
+    </div>
+    <div class="notice">
+        <p>WG のマージより先に登録すると、取り込むフォルダーが無くてデプロイが止まる（本番は前の版のまま）。</p>
+    </div>
+</section>
+
+<section class="gd-sec" id="deploy-care">
+    <p class="gd-label">// 01　公開　気をつけること</p>
+    <h2>同じアプリで動かすので、3 つに気をつける</h2>
+    <div class="gd-grid gd-grid-3">
+        <div class="card gd-card">
+            <h3>一覧から入る</h3>
+            <p>URL を直に開いた人は一覧へ送り返される。入口を funitclub に集めるため。</p>
+        </div>
+        <div class="card gd-card">
+            <h3>壊すと全体に響く</h3>
+            <p>homepage と同じプロセス・同じ DB。起動に失敗するとサイト全体が止まる。</p>
+        </div>
+        <div class="card gd-card">
+            <h3>出す前に確かめる</h3>
+            <p>取り込んだ状態でテストと migrate を流す。応答が無ければ直前の状態に戻す。</p>
+        </div>
+    </div>
+    <p class="gd-note">運営は homepage の <code>wg-apps.yml</code> に WG を登録し、WG のリポジトリに起動用のシークレットを入れる（deploy.txt）。</p>
+</section>
+{% endblock %}

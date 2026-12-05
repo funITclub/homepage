@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% comment %}
+WG 立ち上げガイドの資料 1 本の枠。資料ごとのテンプレートは {% block toc %} に目次、
+{% block doc %} に本文を書く。本文の部品（手順・カード・表・画面の例）は
+static/css/funitclub.css の「WG 立ち上げガイドの資料」にまとめてある。
+
+資料の決まりごと（pptx だったころから同じ）
+- 1 つの節＝1 つの話。手順は番号付きで、クリックする場所まで書く（対象はアプリ初心者）
+- 資料と docs/development.md・README.md が食い違ったら、文書のほうを正とする
+{% endcomment %}
+
+{% block title %}{{ doc.no }} {{ doc.title }} — WG 立ち上げガイド — fun IT club{% endblock %}
+
+{% block main_class %} class="page-white"{% endblock %}
+
+{% block contents %}
+<div class="container gd">
+    <nav class="gd-docs" aria-label="資料">
+        <a href="{% url 'home:guide' %}">一覧</a>
+        {% for d in docs %}
+        <a href="{% url 'home:guide_doc' d.slug %}"{% if d.slug == doc.slug %} class="is-active" aria-current="page"{% endif %}><span>{{ d.no }}</span> {{ d.title }}</a>
+        {% endfor %}
+    </nav>
+
+    <header class="gd-hero">
+        <p class="section-label">// WG 立ち上げガイド {{ doc.no }}</p>
+        <h1>{{ doc.title }}</h1>
+        <p class="gd-hero-lead">{{ doc.lead }}</p>
+        <p class="gd-who">{{ doc.who }}</p>
+    </header>
+
+    <nav class="gd-toc" aria-label="目次">
+        <p class="gd-label">// この資料の中身</p>
+        <ol>
+            {% block toc %}{% endblock %}
+        </ol>
+    </nav>
+
+    {% block doc %}{% endblock %}
+
+    <nav class="gd-pager" aria-label="前後の資料">
+        {% if prev_doc %}
+        <a class="gd-pager-prev" href="{% url 'home:guide_doc' prev_doc.slug %}"><span>← {{ prev_doc.no }}</span>{{ prev_doc.title }}</a>
+        {% else %}
+        <a class="gd-pager-prev" href="{% url 'home:guide' %}"><span>←</span>資料の一覧</a>
+        {% endif %}
+        {% if next_doc %}
+        <a class="gd-pager-next" href="{% url 'home:guide_doc' next_doc.slug %}"><span>{{ next_doc.no }} →</span>{{ next_doc.title }}</a>
+        {% else %}
+        <a class="gd-pager-next" href="{% url 'home:guide' %}"><span>→</span>資料の一覧</a>
+        {% endif %}
+    </nav>
+
+    <p class="gd-foot">
+        分からないことは <a href="mailto:{{ public_contact }}">{{ public_contact }}</a> へ。
+        止まったときは、画面のスクリーンショットと「どの資料の、手順の何番で止まったか」を添えてください。
+    </p>
+</div>
+{% endblock %}

@@ -1021,6 +1021,648 @@ a:hover {
     }
 }
 
+/* ---------- WG 立ち上げガイドの資料（/guide/<slug>/。白地） ---------- */
+/* 部品：.gd-steps（番号付きの手順）・.gd-flow（矢印でつなぐ流れ）・.gd-grid（カードの並び）・
+ * .gd-screen（画面の例）・.gd-table・.gd-code・.gd-links。お知らせの枠は既存の .notice を使う */
+
+.gd {
+    padding: 32px 0 56px;
+    line-height: 1.8;
+}
+
+.gd a {
+    color: var(--accent-ink);
+}
+
+.gd code {
+    font-family: var(--mono);
+    font-size: .86em;
+    color: var(--ink);
+    background: #E8EFF6;
+    border-radius: 3px;
+    padding: 1px 5px;
+}
+
+.gd-docs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 28px;
+}
+
+.gd-docs a {
+    padding: 5px 12px;
+    border: 1px solid #DCE6EF;
+    border-radius: 3px;
+    font-size: .78rem;
+    color: var(--ink-2);
+}
+
+.gd-docs a span {
+    font-family: var(--mono);
+    color: var(--accent-ink);
+}
+
+.gd-docs a.is-active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #FFFFFF;
+}
+
+.gd-docs a.is-active span {
+    color: var(--accent);
+}
+
+.gd-docs a:hover {
+    text-decoration: none;
+    border-color: var(--accent-ink);
+}
+
+.gd-hero {
+    padding-bottom: 24px;
+    border-bottom: 2px solid var(--navy);
+}
+
+.gd-hero h1 {
+    margin: 8px 0 10px;
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.gd-hero-lead {
+    margin: 0 0 8px;
+    max-width: 46em;
+    color: var(--ink-2);
+}
+
+.gd-who {
+    display: inline-block;
+    margin: 0;
+    padding: 2px 10px;
+    font-family: var(--mono);
+    font-size: .74rem;
+    color: #FFFFFF;
+    background: var(--accent-ink);
+    border-radius: 3px;
+}
+
+.gd-toc {
+    margin: 24px 0 8px;
+    padding: 18px 22px;
+    background: #F2F6FA;
+    border: 1px solid #DCE6EF;
+    border-radius: var(--radius);
+}
+
+.gd-toc ol {
+    margin: 6px 0 0;
+    padding-left: 1.6em;
+    columns: 2;
+    column-gap: 32px;
+    font-size: .86rem;
+}
+
+.gd-label {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: .78rem;
+    letter-spacing: .06em;
+    color: var(--accent-ink);
+}
+
+.gd-sec {
+    padding: 36px 0 8px;
+    /* ヘッダーは上に貼り付く（sticky）ので、目次から飛んだ見出しが隠れないよう空ける */
+    scroll-margin-top: 72px;
+}
+
+.gd-sec + .gd-sec {
+    border-top: 1px solid #DCE6EF;
+}
+
+.gd-sec h2 {
+    margin: 4px 0 18px;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.gd-sub {
+    margin: 22px 0 10px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.gd-lead {
+    margin: 0 0 16px;
+    color: var(--ink-2);
+}
+
+.gd-note {
+    margin: 14px 0 0;
+    font-size: .84rem;
+    color: #4A6A86;
+}
+
+.gd .notice {
+    margin: 18px 0 0;
+}
+
+.gd-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 8px;
+    font-family: var(--mono);
+    font-size: .7rem;
+    font-weight: 400;
+    line-height: 1.7;
+    vertical-align: middle;
+    color: var(--accent-ink);
+    border: 1px solid var(--accent-ink);
+    border-radius: 3px;
+}
+
+/* 番号付きの手順。番号は CSS で振る（start 属性は読み上げ用） */
+.gd-steps {
+    counter-reset: gd-step;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.gd-steps-from-6 {
+    counter-reset: gd-step 5;
+}
+
+.gd-steps > li {
+    counter-increment: gd-step;
+    position: relative;
+    padding: 0 0 14px 44px;
+    min-height: 32px;
+}
+
+.gd-steps > li::before {
+    content: counter(gd-step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 30px;
+    height: 30px;
+    font-family: var(--mono);
+    font-size: .86rem;
+    font-weight: 700;
+    line-height: 30px;
+    text-align: center;
+    color: #FFFFFF;
+    background: var(--navy);
+    border-radius: 50%;
+}
+
+.gd-steps > li > strong {
+    display: block;
+    color: var(--ink);
+}
+
+.gd-steps > li > span {
+    display: block;
+    font-size: .86rem;
+    color: var(--ink-2);
+}
+
+.gd-steps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.gd-steps-grid > li {
+    padding: 14px 14px 14px 54px;
+    background: #F2F6FA;
+    border: 1px solid #DCE6EF;
+    border-radius: var(--radius);
+}
+
+.gd-steps-grid > li::before {
+    left: 14px;
+    top: 14px;
+}
+
+/* 矢印でつなぐ流れ（横に並べ、狭い画面では縦に積む） */
+.gd-flow {
+    display: flex;
+    gap: 28px;
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
+}
+
+.gd-flow > li {
+    position: relative;
+    flex: 1 1 0;
+    padding: 14px 16px;
+    background: var(--navy);
+    border-radius: var(--radius);
+    color: #FFFFFF;
+}
+
+.gd-flow > li + li::before {
+    content: "→";
+    position: absolute;
+    left: -22px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--mono);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--accent-ink);
+}
+
+.gd-flow > li > strong {
+    display: block;
+    color: var(--accent);
+    font-size: .92rem;
+}
+
+.gd-flow > li > span {
+    display: block;
+    font-size: .8rem;
+    line-height: 1.7;
+}
+
+.gd-flow code {
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, .12);
+}
+
+.gd-grid {
+    display: grid;
+    gap: 14px;
+}
+
+.gd-grid-2 { grid-template-columns: repeat(2, 1fr); }
+.gd-grid-3 { grid-template-columns: repeat(3, 1fr); }
+.gd-grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+.gd-grid + .gd-grid,
+.gd-flow + .gd-grid {
+    margin-top: 14px;
+}
+
+.gd-card {
+    padding: 18px 20px;
+}
+
+.gd-card h3 {
+    margin: 0 0 6px;
+    font-size: .98rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.gd-card p,
+.gd-card ul {
+    margin: 0;
+    font-size: .86rem;
+    color: var(--ink-2);
+}
+
+.gd-card ul {
+    padding-left: 1.2em;
+}
+
+.gd-card-link:hover {
+    text-decoration: none;
+    border-color: var(--accent-ink) !important;
+}
+
+.gd-no {
+    margin: 0 0 2px !important;
+    font-family: var(--mono);
+    font-size: 1.3rem !important;
+    font-weight: 700;
+    color: var(--accent-ink) !important;
+}
+
+.gd-when {
+    margin: 4px 0 8px !important;
+    font-size: .8rem !important;
+    color: #4A6A86 !important;
+}
+
+/* 手順と画面の例を左右に並べる */
+.gd-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+}
+
+/* 画面の例（スクリーンショットの代わり。文字で描く） */
+.gd-screen {
+    margin: 0;
+    background: #FFFFFF;
+    border: 1px solid #C9D7E4;
+    border-radius: 6px;
+    box-shadow: 0 2px 10px rgba(0, 30, 60, .08);
+    overflow: hidden;
+    font-size: .84rem;
+}
+
+.gd-screen figcaption {
+    padding: 7px 12px;
+    font-family: var(--mono);
+    font-size: .74rem;
+    color: #4A6A86;
+    background: #EDF2F7;
+    border-bottom: 1px solid #C9D7E4;
+}
+
+.gd-screen > :not(figcaption) {
+    margin-left: 16px;
+    margin-right: 16px;
+}
+
+.gd-screen > :nth-child(2) {
+    margin-top: 14px;
+}
+
+.gd-screen > :last-child {
+    margin-bottom: 16px;
+}
+
+.gd-screen-head,
+.gd-screen-title,
+.gd-screen-text {
+    margin-top: 0;
+    margin-bottom: 8px;
+}
+
+.gd-screen-head {
+    font-family: var(--mono);
+    font-size: .78rem;
+    color: #4A6A86;
+}
+
+.gd-screen-title {
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.gd-screen-text {
+    color: var(--ink-2);
+}
+
+.gd-screen-chip {
+    display: inline-block;
+    padding: 0 8px;
+    font-family: var(--mono);
+    font-size: .74rem;
+    border: 1px solid #C9D7E4;
+    border-radius: 3px;
+    color: var(--ink-2);
+}
+
+.gd-screen-chip.is-on {
+    background: var(--accent-ink);
+    border-color: var(--accent-ink);
+    color: #FFFFFF;
+}
+
+.gd-screen-btn {
+    display: inline-block;
+    margin-top: 4px;
+    margin-bottom: 10px;
+    padding: 5px 14px;
+    font-size: .8rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    background: #1F883D;
+    border-radius: 4px;
+}
+
+.gd-form {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 12px;
+    margin-top: 0;
+    margin-bottom: 12px;
+}
+
+.gd-form dt {
+    font-size: .78rem;
+    font-weight: 400;
+    color: #4A6A86;
+}
+
+.gd-form dd {
+    margin: 0;
+    padding: 1px 8px;
+    border: 1px solid #C9D7E4;
+    border-radius: 3px;
+    color: var(--ink);
+}
+
+.gd-form dd.is-empty {
+    color: #8AA2B8;
+}
+
+.gd-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .86rem;
+}
+
+.gd-table th,
+.gd-table td {
+    padding: 9px 12px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid #DCE6EF;
+}
+
+.gd-table thead th {
+    font-size: .8rem;
+    color: #FFFFFF;
+    background: var(--navy);
+}
+
+.gd-table tbody th {
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+.gd-code {
+    margin: 10px 0 0;
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: .84rem;
+    line-height: 1.8;
+    color: #E6EEF6;
+    background: var(--navy);
+    border-radius: var(--radius);
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+.gd-links {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 20px;
+    margin: 0;
+    font-size: .9rem;
+}
+
+.gd-links dt {
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.gd-links dd {
+    margin: 0;
+}
+
+.gd-box {
+    padding: 16px;
+    border: 1px dashed #9FB6CB;
+    border-radius: 6px;
+}
+
+.gd-box-inner {
+    margin-top: 14px;
+    background: #F2F6FA;
+}
+
+.gd-box-label {
+    margin: 0 0 10px;
+    font-family: var(--mono);
+    font-size: .78rem;
+    color: var(--accent-ink);
+}
+
+.gd-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+}
+
+.gd-chips span {
+    padding: 2px 10px;
+    font-family: var(--mono);
+    font-size: .8rem;
+    color: var(--ink);
+    background: #FFFFFF;
+    border: 1px solid #DCE6EF;
+    border-radius: 3px;
+}
+
+.gd-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 44px;
+}
+
+.gd-pager a {
+    display: block;
+    padding: 14px 18px;
+    border: 1px solid #DCE6EF;
+    border-radius: var(--radius);
+    color: var(--ink);
+    font-weight: 700;
+}
+
+.gd-pager a span {
+    display: block;
+    font-family: var(--mono);
+    font-size: .76rem;
+    font-weight: 400;
+    color: var(--accent-ink);
+}
+
+.gd-pager a:hover {
+    text-decoration: none;
+    border-color: var(--accent-ink);
+}
+
+.gd-pager-next {
+    text-align: right;
+}
+
+.gd-foot {
+    margin: 20px 0 0;
+    font-size: .82rem;
+    color: #4A6A86;
+}
+
+@media (max-width: 900px) {
+    .gd-steps-grid,
+    .gd-grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .gd-grid-3 {
+        grid-template-columns: 1fr;
+    }
+
+    .gd-split {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 720px) {
+    .gd-sec {
+        scroll-margin-top: 120px;
+    }
+
+    .gd-toc ol {
+        columns: 1;
+    }
+
+    .gd-steps-grid,
+    .gd-grid-2,
+    .gd-grid-4 {
+        grid-template-columns: 1fr;
+    }
+
+    .gd-flow {
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .gd-flow > li + li::before {
+        content: "↓";
+        left: 50%;
+        top: -20px;
+        transform: translateX(-50%);
+    }
+
+    .gd-table {
+        font-size: .8rem;
+    }
+
+    .gd-table tbody th {
+        white-space: normal;
+    }
+
+    /* 長い識別子（funitclub_administrator など）で表が横にはみ出さないように */
+    .gd-table th,
+    .gd-table td {
+        padding: 8px 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .gd-table code {
+        word-break: break-all;
+    }
+
+    .gd-pager {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* ---------- 白地のページ（main.page-white。参加するなど） ---------- */
 /* ネイビーの地の上での色（淡色の文字・白いカード・紺の掲示）を、白地で読める色に置き換える */
 
