@@ -440,7 +440,7 @@ Azure App Service（`funITclub`）のアプリケーション設定。hirahira-r
 | `JOIN_FROM_EMAIL` | 未設定（既定） | 任意。差出人アドレス。既定は `no-reply@funitclub.org` |
 | `JOIN_NOTIFY_EMAIL` | 設定済み | 管理者テーブルが空のときの予備の宛先（通知用） |
 | `PUBLIC_CONTACT_EMAIL` | 未設定（既定） | 任意。同じく予備の公開問い合わせ先。既定は `contact@funitclub.org` |
-| `TEA_MEET_URL` | 未設定 | お茶会の Google Meet のリンク。参加希望の人にだけメールで送る。未設定のあいだは参加希望を受け付けない |
+| `TEA_MEET_URL` | 設定済み（2026-12-05） | お茶会の Google Meet のリンク。参加希望の人にだけメールで送る。未設定のあいだは参加希望を受け付けない |
 | `CLUB_CLASSROOM_COURSE` | 設定済み | クラブの Classroom のクラス。ここにいる人をメンバーとみなす |
 | `CLUB_CHAT_SPACE` | 設定済み（2026-10-25） | 任意。クラブのお知らせの Chat スペースの URL。参加の申し込みで申込者を追加する（[deploy.txt](deploy.txt) の「クラブのお知らせの Chat スペース」） |
 | `GOOGLE_OAUTH_CLIENT_ID` | 設定済み | Google の OAuth クライアント |
