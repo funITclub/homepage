@@ -23,21 +23,31 @@ static/css/funitclub.css の「WG 立ち上げガイドの資料」にまとめ�
         {% endfor %}
     </nav>
 
-    <header class="gd-hero">
-        <p class="section-label">// WG 立ち上げガイド {{ doc.no }}</p>
-        <h1>{{ doc.title }}</h1>
-        <p class="gd-hero-lead">{{ doc.lead }}</p>
-        <p class="gd-who">{{ doc.who }}</p>
-    </header>
+    {# 表紙（1 ページ目）。JS が動くときは、表紙と節（.gd-sec）を 1 枚ずつ切り替えて見せる #}
+    <div class="gd-cover" id="gd-cover">
+        <header class="gd-hero">
+            <p class="section-label">// WG 立ち上げガイド {{ doc.no }}</p>
+            <h1>{{ doc.title }}</h1>
+            <p class="gd-hero-lead">{{ doc.lead }}</p>
+            <p class="gd-who">{{ doc.who }}</p>
+        </header>
 
-    <nav class="gd-toc" aria-label="目次">
-        <p class="gd-label">// この資料の中身</p>
-        <ol>
-            {% block toc %}{% endblock %}
-        </ol>
-    </nav>
+        <nav class="gd-toc" aria-label="目次">
+            <p class="gd-label">// この資料の中身</p>
+            <ol>
+                {% block toc %}{% endblock %}
+            </ol>
+        </nav>
+    </div>
 
     {% block doc %}{% endblock %}
+
+    {# 節の切り替え。JS が無いときは出さない（全部を縦に並べて見せる） #}
+    <nav class="gd-pages" id="gd-pages" aria-label="ページの切り替え" hidden>
+        <button type="button" class="gd-pages-prev" data-gd-prev><span>← 前へ</span><em data-gd-prev-title></em></button>
+        <p class="gd-pages-count" data-gd-count aria-live="polite"></p>
+        <button type="button" class="gd-pages-next" data-gd-next><span>次へ →</span><em data-gd-next-title></em></button>
+    </nav>
 
     <nav class="gd-pager" aria-label="前後の資料">
         {% if prev_doc %}
@@ -57,4 +67,74 @@ static/css/funitclub.css の「WG 立ち上げガイドの資料」にまとめ�
         止まったときは、画面のスクリーンショットと「どの資料の、手順の何番で止まったか」を添えてください。
     </p>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    // 資料をスライドのように 1 枚ずつ見せる。1 枚目は表紙（題と目次）、2 枚目からは節（.gd-sec）。
+    // 今の節は URL の #<節の id> に入れるので、目次・ページ内リンク・ブラウザの戻るがそのまま効く。
+    var root = document.querySelector('.gd');
+    var nav = document.getElementById('gd-pages');
+    if (!root || !nav || !window.history || !Element.prototype.closest) { return; }
+    var pages = [document.getElementById('gd-cover')].concat([].slice.call(root.querySelectorAll('.gd-sec')));
+    var prev = nav.querySelector('[data-gd-prev]');
+    var next = nav.querySelector('[data-gd-next]');
+    var count = nav.querySelector('[data-gd-count]');
+    var docPager = root.querySelector('.gd-pager');
+    var current = 0;
+
+    var titleOf = function (i) {
+        if (i === 0) { return '表紙と目次'; }
+        var h2 = pages[i].querySelector('h2');
+        return h2 ? h2.textContent : '';
+    };
+
+    var indexOf = function (hash) {
+        var id = decodeURIComponent((hash || '').replace(/^#/, ''));
+        var el = id && document.getElementById(id);
+        if (!el) { return 0; }
+        var sec = el.closest('.gd-sec');
+        return sec ? pages.indexOf(sec) : 0;
+    };
+
+    var show = function (i) {
+        current = i;
+        pages.forEach(function (page, k) { page.hidden = k !== i; });
+        var last = pages.length - 1;
+        count.textContent = (i + 1) + ' / ' + (last + 1);
+        prev.disabled = i === 0;
+        next.disabled = i === last;
+        prev.querySelector('[data-gd-prev-title]').textContent = i > 0 ? titleOf(i - 1) : '';
+        next.querySelector('[data-gd-next-title]').textContent = i < last ? titleOf(i + 1) : '';
+        next.querySelector('span').textContent = i === 0 ? 'はじめる →' : '次へ →';
+        // 次の資料へのリンクは、最後のページでだけ出す
+        docPager.hidden = i !== last;
+        window.scrollTo(0, 0);
+    };
+
+    var go = function (i) {
+        if (i < 0 || i >= pages.length || i === current) { return; }
+        history.pushState(null, '', i === 0 ? location.pathname : '#' + pages[i].id);
+        show(i);
+    };
+
+    prev.addEventListener('click', function () { go(current - 1); });
+    next.addEventListener('click', function () { go(current + 1); });
+    window.addEventListener('popstate', function () { show(indexOf(location.hash)); });
+    window.addEventListener('hashchange', function () { show(indexOf(location.hash)); });
+    document.addEventListener('keydown', function (e) {
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) { return; }
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { return; }
+        if (e.key === 'ArrowRight') { go(current + 1); }
+        if (e.key === 'ArrowLeft') { go(current - 1); }
+    });
+
+    root.classList.add('is-paged');
+    nav.hidden = false;
+    show(indexOf(location.hash));
+    // #節 付きで開いたとき、ブラウザが読み込みのあとで見出しまで送るので、ページの頭に戻す
+    if (location.hash) { window.addEventListener('load', function () { window.scrollTo(0, 0); }); }
+})();
+</script>
 {% endblock %}
