@@ -797,6 +797,13 @@ body,
     padding-top: 1.75rem;
   }
 
+  /* 小さい入力欄（-sm）も文字は 16px にする。iPhone は 16px より小さい欄を押すと
+     画面を拡大し、戻らなくなるため */
+  .fe-app .form-control-sm,
+  .fe-app .form-select-sm {
+    font-size: 1rem;
+  }
+
   /* スマホは画面が狭いので、余白は少しだけ控えめにする */
   :root {
     --fe-gap: 0.875rem;
