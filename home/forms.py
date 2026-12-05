@@ -180,19 +180,16 @@ class TeaForm(UniversityEmailForm):
     お茶会は運営が出て話す会なので、誰が来るかを前もって知っておくため（2026-12-05 に決めた）。
     """
 
-    def send_email(self, sessions):
+    def send_email(self, next_session):
         """本人に Meet のリンクを、運営に参加希望があったことを、1本の接続でまとめて送る。
 
-        sessions は次回からの開催日時（home.tea.upcoming_sessions）。
+        next_session は次回の開催日時（home.tea.upcoming_sessions の先頭）。その次は載せない。
         """
-        from .tea import format_session, schedule_text
+        from .tea import format_session, meet_url_for, schedule_text
 
         email = self.cleaned_data['email']
         contact = public_contact_email()
-        upcoming = ''.join(
-            f'{label}: {format_session(start)}\n'
-            for label, start in zip(['次回', 'その次'], sessions)
-        )
+        upcoming = f'次回: {format_session(next_session)}\n'
 
         # 運営あて。そのまま返信すれば参加希望の人に届くよう Reply-To を本人にする。
         notification = EmailMessage(
@@ -216,8 +213,9 @@ class TeaForm(UniversityEmailForm):
             body=(
                 f'{settings.SITE_NAME} のお茶会への参加希望をありがとうございます。\n'
                 '時間になったら、下のリンクから Google Meet に入ってください。\n\n'
-                '■ 参加リンク（Google Meet）\n'
-                f'{settings.TEA_MEET_URL}\n\n'
+                f'■ 参加リンク（Google Meet。{format_session(next_session)} の回）\n'
+                f'{meet_url_for(next_session)}\n'
+                '第1土曜と第3土曜でリンクが違います。ほかの回に参加するときは、もう一度お申し込みください。\n\n'
                 '■ 日時\n'
                 f'{schedule_text()}\n'
                 f'{upcoming}\n'

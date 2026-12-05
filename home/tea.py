@@ -59,6 +59,16 @@ def schedule_text():
     return f'毎月 {weeks}土曜日 {start:%H:%M}〜{end:%H:%M}'
 
 
+def week_of(start):
+    """その日が第何土曜か（1〜5）。"""
+    return (timezone.localtime(start).day - 1) // 7 + 1
+
+
+def meet_url_for(start):
+    """その回の Meet のリンク。週ごとのリンク（settings.TEA_MEET_URLS）が無ければ全回共通のリンク。"""
+    return settings.TEA_MEET_URLS.get(week_of(start)) or settings.TEA_MEET_URL
+
+
 def is_ready():
-    """参加希望を受け付けられるか（Meet のリンクが設定されているか）。"""
-    return bool(settings.TEA_MEET_URL)
+    """参加希望を受け付けられるか（次回の Meet のリンクが設定されているか）。"""
+    return bool(meet_url_for(upcoming_sessions(count=1)[0]))

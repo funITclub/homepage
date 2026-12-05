@@ -771,7 +771,56 @@ class TeaScheduleTests(TestCase):
                          '2026年12月19日（土）10:00〜10:30')
 
 
-@override_settings(TEA_MEET_URL=MEET)
+WEEK1 = 'https://meet.google.com/aaa-week-one'
+WEEK3 = 'https://meet.google.com/bbb-week-thr'
+
+
+@override_settings(TEA_MEET_URL='', TEA_MEET_URLS={1: WEEK1, 3: WEEK3})
+class TeaWeeklyLinkTests(TestCase):
+    """第1土曜と第3土曜で Meet のリンクを分ける。メールには次回の回のリンクだけを載せる。"""
+
+    def setUp(self):
+        cache.clear()
+
+    def at(self, *args):
+        return timezone.make_aware(timezone.datetime(*args))
+
+    def test_link_follows_the_week(self):
+        from . import tea
+        self.assertEqual(tea.week_of(self.at(2026, 12, 19, 10, 0)), 3)
+        self.assertEqual(tea.meet_url_for(self.at(2026, 12, 19, 10, 0)), WEEK3)
+        self.assertEqual(tea.meet_url_for(self.at(2027, 1, 2, 10, 0)), WEEK1)
+
+    @override_settings(TEA_MEET_URL=MEET, TEA_MEET_URLS={3: WEEK3})
+    def test_falls_back_to_the_common_link(self):
+        from . import tea
+        self.assertEqual(tea.meet_url_for(self.at(2027, 1, 2, 10, 0)), MEET)
+
+    def send_at(self, now):
+        with mock.patch('home.tea.timezone.now', return_value=now):
+            self.client.post(reverse('home:tea'), {'email': 'bu0000000000@bukkyo-u.ac.jp'})
+        return mail.outbox[-1]
+
+    def test_mail_has_only_the_next_sessions_link(self):
+        # 12/5 の夜に申し込むと次回は 12/19（第3土曜）
+        sent = self.send_at(self.at(2026, 12, 5, 19, 0))
+        self.assertIn(WEEK3, sent.body)
+        self.assertNotIn(WEEK1, sent.body)
+        self.assertIn('2026年12月19日（土）10:00〜10:30 の回', sent.body)
+
+        # 12/19 の昼に申し込むと次回は 1/2（第1土曜）
+        sent = self.send_at(self.at(2026, 12, 19, 12, 0))
+        self.assertIn(WEEK1, sent.body)
+        self.assertNotIn(WEEK3, sent.body)
+
+    @override_settings(TEA_MEET_URLS={1: WEEK1})
+    def test_not_ready_when_the_next_sessions_link_is_missing(self):
+        with mock.patch('home.tea.timezone.now', return_value=self.at(2026, 12, 5, 19, 0)):
+            response = self.client.get(reverse('home:tea'))
+        self.assertContains(response, '参加の受付は準備中です。')
+
+
+@override_settings(TEA_MEET_URL=MEET, TEA_MEET_URLS={})
 class TeaTests(TestCase):
     """お茶会（/tea/）。参加希望のポップアップで大学のアドレスを受け取り、Meet のリンクをメールで送る。"""
 
@@ -786,6 +835,9 @@ class TeaTests(TestCase):
         self.assertContains(response, 'data-tea-open')
         self.assertContains(response, '<dialog class="tea-dialog"')
         self.assertNotContains(response, MEET)
+        # 次回だけを出し、その次は載せない
+        self.assertContains(response, '<dt>次回</dt>')
+        self.assertNotContains(response, 'その次')
 
     def test_top_card_leads_here(self):
         html = self.client.get(reverse('home:index')).content.decode()
@@ -812,6 +864,9 @@ class TeaTests(TestCase):
         self.assertEqual(sent.to, ['bu0000000000@bukkyo-u.ac.jp'])
         self.assertIn(MEET, sent.body)
         self.assertIn('毎月 第1・第3土曜日 10:00〜10:30', sent.body)
+        self.assertIn('次回: ', sent.body)
+        self.assertNotIn('その次', sent.body)
+        self.assertNotIn('その次', notification.body)
         self.assertIn('心当たりがない場合', sent.body)
 
     def test_rejects_other_domains_and_keeps_the_dialog_open(self):

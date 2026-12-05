@@ -189,11 +189,18 @@ JOIN_ALLOWED_EMAIL_DOMAIN = 'bukkyo-u.ac.jp'
 
 # お茶会（/tea/）。興味はあるけど参加を迷っている学生と、会員が Google Meet でお茶しながら話す（活動の紹介と質問への回答）。
 # 毎月 第 TEA_WEEKS 週の土曜日の TEA_START から TEA_MINUTES 分。
-# 参加希望の人には、大学のアドレス（JOIN_ALLOWED_EMAIL_DOMAIN）にだけ Meet のリンクをメールで送る。
+# 参加希望の人には、大学のアドレス（JOIN_ALLOWED_EMAIL_DOMAIN）にだけ、次回の Meet のリンクをメールで送る。
 # リンクは公開リポジトリに残さないよう、App Service のアプリケーション設定で入れる。
 # 未設定のあいだは、ページに日時だけを出し、参加希望は受け付けない。
-TEA_MEET_URL = os.getenv('TEA_MEET_URL', '').strip()
 TEA_WEEKS = (1, 3)
+# 第1土曜と第3土曜で Meet を分けている（カレンダーの予定が週ごとに別で、Meet を開いたときの日付表示を合わせるため）。
+# 週ごとのリンクは TEA_MEET_URL_WEEK1・TEA_MEET_URL_WEEK3 に入れる。メールには次回の回のリンクだけを載せる。
+# 週ごとのリンクが無い回は TEA_MEET_URL（全回共通）に落とす。
+TEA_MEET_URL = os.getenv('TEA_MEET_URL', '').strip()
+TEA_MEET_URLS = {
+    week: url for week in TEA_WEEKS
+    if (url := os.getenv(f'TEA_MEET_URL_WEEK{week}', '').strip())
+}
 TEA_START = (10, 0)
 TEA_MINUTES = 30
 
