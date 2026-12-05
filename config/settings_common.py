@@ -195,8 +195,7 @@ JOIN_ALLOWED_EMAIL_DOMAIN = 'bukkyo-u.ac.jp'
 TEA_WEEKS = (1, 3)
 # 第1土曜と第3土曜で Meet を分けている（カレンダーの予定が週ごとに別で、Meet を開いたときの日付表示を合わせるため）。
 # 週ごとのリンクは TEA_MEET_URL_WEEK1・TEA_MEET_URL_WEEK3 に入れる。メールには次回の回のリンクだけを載せる。
-# 週ごとのリンクが無い回は TEA_MEET_URL（全回共通）に落とす。
-TEA_MEET_URL = os.getenv('TEA_MEET_URL', '').strip()
+# 週ごとのリンクが無い回は参加を受け付けない（全回共通のリンクは 2026-12-05 にやめた）。
 TEA_MEET_URLS = {
     week: url for week in TEA_WEEKS
     if (url := os.getenv(f'TEA_MEET_URL_WEEK{week}', '').strip())

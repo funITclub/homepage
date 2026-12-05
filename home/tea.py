@@ -65,8 +65,8 @@ def week_of(start):
 
 
 def meet_url_for(start):
-    """その回の Meet のリンク。週ごとのリンク（settings.TEA_MEET_URLS）が無ければ全回共通のリンク。"""
-    return settings.TEA_MEET_URLS.get(week_of(start)) or settings.TEA_MEET_URL
+    """その回の Meet のリンク（settings.TEA_MEET_URLS）。その週のリンクが無ければ空。"""
+    return settings.TEA_MEET_URLS.get(week_of(start), '')
 
 
 def is_ready():
