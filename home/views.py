@@ -334,7 +334,7 @@ class TeaView(NavMixin, FormView):
 
     参加の申し込み（JoinApplyView）と同じく、アドレスは DB にもログにも残さない。
     連続送信の数え方と遮断も同じ（detect_and_block_burst_submissions）。
-    次回の Meet のリンク（settings.TEA_MEET_URLS・TEA_MEET_URL。home.tea.meet_url_for）が未設定のあいだは、
+    次回の Meet のリンク（settings.TEA_MEET_URLS。home.tea.meet_url_for）が未設定のあいだは、
     日時だけを出して受け付けない。
     """
 

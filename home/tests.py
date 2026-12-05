@@ -775,7 +775,7 @@ WEEK1 = 'https://meet.google.com/aaa-week-one'
 WEEK3 = 'https://meet.google.com/bbb-week-thr'
 
 
-@override_settings(TEA_MEET_URL='', TEA_MEET_URLS={1: WEEK1, 3: WEEK3})
+@override_settings(TEA_MEET_URLS={1: WEEK1, 3: WEEK3})
 class TeaWeeklyLinkTests(TestCase):
     """第1土曜と第3土曜で Meet のリンクを分ける。メールには次回の回のリンクだけを載せる。"""
 
@@ -791,10 +791,10 @@ class TeaWeeklyLinkTests(TestCase):
         self.assertEqual(tea.meet_url_for(self.at(2026, 12, 19, 10, 0)), WEEK3)
         self.assertEqual(tea.meet_url_for(self.at(2027, 1, 2, 10, 0)), WEEK1)
 
-    @override_settings(TEA_MEET_URL=MEET, TEA_MEET_URLS={3: WEEK3})
-    def test_falls_back_to_the_common_link(self):
+    @override_settings(TEA_MEET_URLS={3: WEEK3})
+    def test_no_link_for_a_week_without_one(self):
         from . import tea
-        self.assertEqual(tea.meet_url_for(self.at(2027, 1, 2, 10, 0)), MEET)
+        self.assertEqual(tea.meet_url_for(self.at(2027, 1, 2, 10, 0)), '')
 
     def send_at(self, now):
         with mock.patch('home.tea.timezone.now', return_value=now):
@@ -820,7 +820,7 @@ class TeaWeeklyLinkTests(TestCase):
         self.assertContains(response, '参加の受付は準備中です。')
 
 
-@override_settings(TEA_MEET_URL=MEET, TEA_MEET_URLS={})
+@override_settings(TEA_MEET_URLS={1: MEET, 3: MEET})
 class TeaTests(TestCase):
     """お茶会（/tea/）。参加希望のポップアップで大学のアドレスを受け取り、Meet のリンクをメールで送る。"""
 
@@ -881,7 +881,7 @@ class TeaTests(TestCase):
         from .forms import TeaForm
         self.assertEqual(list(TeaForm().fields), ['email'])
 
-    @override_settings(TEA_MEET_URL='')
+    @override_settings(TEA_MEET_URLS={})
     def test_not_ready_without_the_link(self):
         response = self.client.get(self.url)
         self.assertContains(response, '参加の受付は準備中です。')
