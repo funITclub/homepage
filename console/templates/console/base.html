@@ -28,7 +28,6 @@
 
         <form class="editor-signout" method="post" action="{% url 'console:logout' %}">
             {% csrf_token %}
-            <span class="editor-user">{{ user.get_username }}</span>
             <button class="editor-signout-btn" type="submit">ログアウト</button>
         </form>
         {% endif %}
