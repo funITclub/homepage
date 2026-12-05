@@ -637,32 +637,100 @@ a:hover {
     line-height: 1.6;
 }
 
-/* 参加案内の右カラム。申し込みカードの下に問い合わせ先を置く */
+/* 参加するのページ。活動紹介・活動方法・参加の案内を、詰めた余白で続ける */
 
-.join-side {
-    display: grid;
-    gap: 20px;
-    align-content: start;
+.join-page .join-block {
+    padding: 28px 0 0;
 }
 
-.cta {
-    background: var(--card);
-    border-radius: var(--radius);
-    padding: 36px 30px;
+.join-page .tools-note {
+    max-width: 46em;
 }
 
-.cta h2 {
-    margin: 0 0 18px;
-    color: var(--ink);
-    font-size: 1.6rem;
+.page-white .tools-note {
+    color: var(--ink-2);
+}
+
+/* 活動紹介のカードは内側の余白を詰める */
+.join-page .about-flow .card {
+    padding: 16px 20px;
+}
+
+.join-page .about-no {
+    font-size: 1.2rem;
+    margin-bottom: 2px;
+}
+
+.join-page .about-flow h2 {
+    margin-bottom: 6px;
+}
+
+/* 活動方法のツールは横一列に並べる */
+.join-page .tools {
+    grid-template-columns: repeat(4, 1fr);
+    max-width: none;
+}
+
+.join-page .join {
+    padding: 36px 0 28px;
+    gap: 32px;
+}
+
+/* 活動紹介・活動方法・こんな方におすすめ の見出しは同じ形にする */
+.page-white .join-heading {
+    margin: 0 0 14px;
+    color: var(--accent-ink);
+    font-size: 1.2rem;
+    font-weight: 700;
     line-height: 1.5;
 }
 
-.cta p {
-    margin: 0 0 24px;
-    color: var(--ink-2);
-    font-size: .9rem;
-    line-height: 2;
+.join-page .check-list {
+    margin-bottom: 0;
+}
+
+.page-white .check-list li::before {
+    color: var(--accent-ink);
+}
+
+/* 申し込みボタンは、おすすめの一覧の横で上下の真ん中に置く */
+.join-page .join-side {
+    align-self: center;
+}
+
+/* お問い合わせはページの最下部。参加の案内のすぐ下に続ける */
+.join-page .join-contact {
+    padding: 0 0 44px;
+}
+
+.join-page .notice {
+    padding: 16px 20px;
+}
+
+/* 参加するのページの字の大きさは4段にそろえる。
+ *   見出し（活動紹介・活動方法・こんな方におすすめ）    1.2rem 太字
+ *   小見出し（カードの題・ツール名）                    1rem 太字
+ *   本文（カードの説明・活動方法の説明・おすすめ・お問い合わせ・ツールの役割） .84rem
+ *   ラベル（お問い合わせの題）                          .8rem 等幅 */
+
+.join-page .about-flow h2,
+.join-page .tool-name {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+.join-page .about-flow p:not(.about-no),
+.join-page .tools-note,
+.join-page .check-list li,
+.join-page .notice p:not(.notice-title),
+.join-page .tool-role {
+    font-size: .84rem;
+    line-height: 1.8;
+}
+
+.join-page .notice-title {
+    font-size: .8rem;
 }
 
 /* ---------- 作成中 ---------- */
@@ -769,6 +837,82 @@ a:hover {
     .guide-item {
         grid-template-columns: 1fr;
         gap: 10px;
+    }
+}
+
+/* ---------- 白地のページ（main.page-white。参加するなど） ---------- */
+/* ネイビーの地の上での色（淡色の文字・白いカード・紺の掲示）を、白地で読める色に置き換える */
+
+main.page-white {
+    background: #FFFFFF;
+    color: var(--ink-2);
+}
+
+.page-white .section-label {
+    color: var(--ink-2);
+}
+
+/* カード・ツールの面は、白地に沈まないよう、ごく淡い青灰色にする */
+.page-white .card,
+.page-white .tool {
+    background: #F2F6FA;
+    border: 1px solid #DCE6EF;
+}
+
+.page-white .btn-lg {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #FFFFFF;
+}
+
+.page-white .notice {
+    background: #F2F6FA;
+    border-left-color: var(--accent-ink);
+}
+
+.page-white .notice-title {
+    color: var(--accent-ink);
+}
+
+.page-white .notice p:not(.notice-title) {
+    color: var(--ink-2);
+}
+
+/* ---------- 活動紹介（参加するのページの頭） ---------- */
+
+.about-flow {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.about-no {
+    margin: 0 0 6px;
+    font-family: var(--mono);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent-ink);
+}
+
+.about-flow h2 {
+    margin: 0 0 10px;
+    font-size: 1rem;
+    color: var(--ink);
+}
+
+.about-flow p:not(.about-no) {
+    margin: 0;
+    font-size: .84rem;
+    line-height: 1.8;
+    color: var(--ink-2);
+}
+
+@media (max-width: 720px) {
+    .about-flow {
+        grid-template-columns: 1fr;
     }
 }
 
@@ -1327,6 +1471,10 @@ a.visitors-hero:hover {
 /* ---------- レスポンシブ ---------- */
 
 @media (max-width: 900px) {
+    .join-page .tools {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
     .hero,
     .join,
     .apply {
@@ -1398,7 +1546,8 @@ a.visitors-hero:hover {
         row-gap: 2px;
     }
 
-    .tools {
+    .tools,
+    .join-page .tools {
         grid-template-columns: 1fr;
     }
 

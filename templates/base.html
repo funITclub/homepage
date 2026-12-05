@@ -36,7 +36,8 @@
     </div>
 </header>
 
-<main>
+{# 白地にしたいページは main_class に page-white を入れる（参加するなど） #}
+<main{% block main_class %}{% endblock %}>
     {% block contents %}{% endblock %}
 </main>
 

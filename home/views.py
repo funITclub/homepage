@@ -200,7 +200,7 @@ class WorkListView(NavMixin, TemplateView):
 
 @method_decorator(login_not_required, name='dispatch')
 class JoinView(NavMixin, TemplateView):
-    """参加する。活動の案内と、申し込みページへの導線だけを持つ。"""
+    """参加する。活動紹介（3枚のカード）・活動方法・参加の案内（おすすめと申し込みボタン）・お問い合わせを持つ。"""
 
     template_name = 'home/join.html'
     nav = 'join'

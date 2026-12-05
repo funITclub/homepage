@@ -93,7 +93,7 @@ class JoinFormTests(TestCase):
         self.assertContains(response, 'contact@funitclub.org')
 
     def test_guide_page_explains_the_tools(self):
-        """活動ツールは Classroom を起点に説明する。"""
+        """活動方法（使うツール）は Classroom を起点に説明する。"""
         response = self.client.get(reverse('home:join'))
 
         self.assertContains(response, 'Google Classroom')
@@ -706,6 +706,40 @@ class ExternalLinkTests(TestCase):
         self.assertIn('IPA の問題、第三者の素材、クラブのロゴは対象外です。', between)
         self.assertNotIn('CC BY', footer)
         self.assertRegex(html, r'href="https://creativecommons\.org/licenses/by/4\.0/deed\.ja" target="_blank"')
+
+
+class JoinPageAboutTests(TestCase):
+    """参加する（/join/）。活動紹介（3枚のカード）→ 活動方法 → 参加の案内の順。ホワイト基調。"""
+
+    def setUp(self):
+        self.url = reverse('home:join')
+
+    def test_order_is_cards_then_method_then_join_guide(self):
+        html = self.client.get(self.url).content.decode()
+        about, rest = html.split('<h2 class="join-heading">活動方法</h2>')
+        method, guide = rest.split('<section class="join">')
+        for text in ['<h2 class="join-heading">活動紹介</h2>', '参加する', 'WG でつくる', '公開する']:
+            with self.subTest(text=text):
+                self.assertIn(text, about)
+        self.assertIn('Google Classroom', method)
+        self.assertIn('<h2 class="join-heading">こんな方におすすめ</h2>', guide)
+
+    def test_about_has_only_the_cards(self):
+        """活動紹介に説明文は置かない。"""
+        self.assertNotContains(self.client.get(self.url), 'about-lead')
+
+    def test_page_is_white_and_others_stay_navy(self):
+        self.assertContains(self.client.get(self.url), '<main class="page-white">')
+        self.assertContains(self.client.get(reverse('home:index')), '<main>')
+
+    def test_top_has_no_card_for_it(self):
+        """ナビの「参加する」と行き先が同じなので、TOP のヒーローに活動紹介のカードは置かない。"""
+        html = self.client.get(reverse('home:index')).content.decode()
+        hero = html.split('<section class="hero">')[1].split('</section>')[0]
+        self.assertNotIn('活動紹介', hero)
+
+    def test_template_comments_are_not_shown(self):
+        self.assertNotContains(self.client.get(self.url), '{%')
 
 
 class GuideTests(TestCase):
