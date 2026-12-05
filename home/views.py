@@ -334,7 +334,8 @@ class TeaView(NavMixin, FormView):
 
     参加の申し込み（JoinApplyView）と同じく、アドレスは DB にもログにも残さない。
     連続送信の数え方と遮断も同じ（detect_and_block_burst_submissions）。
-    Meet のリンク（settings.TEA_MEET_URL）が未設定のあいだは、日時だけを出して受け付けない。
+    次回の Meet のリンク（settings.TEA_MEET_URLS・TEA_MEET_URL。home.tea.meet_url_for）が未設定のあいだは、
+    日時だけを出して受け付けない。
     """
 
     template_name = 'home/tea.html'
@@ -345,7 +346,8 @@ class TeaView(NavMixin, FormView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['schedule'] = tea.schedule_text()
-        context['sessions'] = [tea.format_session(start) for start in tea.upcoming_sessions()]
+        # 次回だけを出す（その次は載せない）
+        context['next_session'] = tea.format_session(tea.upcoming_sessions(count=1)[0])
         context['ready'] = tea.is_ready()
         # 入力に誤りがあったときは、ポップアップを開いたまま出し直す
         context['open_dialog'] = context['form'].is_bound
@@ -362,7 +364,7 @@ class TeaView(NavMixin, FormView):
 
         detect_and_block_burst_submissions(self.request)
         try:
-            form.send_email(tea.upcoming_sessions())
+            form.send_email(tea.upcoming_sessions(count=1)[0])
         except (smtplib.SMTPException, OSError, BadHeaderError):
             logger.exception('お茶会のリンクのメール送信に失敗しました')
             form.add_error(None, 'メールの送信に失敗しました。'
@@ -383,7 +385,8 @@ class TeaSentView(NavMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['schedule'] = tea.schedule_text()
-        context['sessions'] = [tea.format_session(start) for start in tea.upcoming_sessions()]
+        # 次回だけを出す（その次は載せない）
+        context['next_session'] = tea.format_session(tea.upcoming_sessions(count=1)[0])
         return context
 
 
