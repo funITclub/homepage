@@ -959,65 +959,62 @@ a:hover {
     font-size: .8rem;
 }
 
-/* ---------- WG 立ち上げガイド（/guide/） ---------- */
+/* ---------- WG 立ち上げガイド（/guide/。資料の目次。白地） ---------- */
 
-.guide-lead {
-    margin: 0 0 24px;
-    color: var(--muted);
-    font-size: .9rem;
+.guide-toc {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
 }
 
-.guide-list {
-    display: grid;
-    gap: 14px;
+.guide-toc > li {
+    padding: 26px 0;
+    border-bottom: 1px solid #DCE6EF;
 }
 
-.guide-item {
-    display: grid;
-    grid-template-columns: 56px 1fr 120px;
-    align-items: center;
-    gap: 18px;
-    padding: 18px 22px;
-}
-
-.guide-no {
-    margin: 0;
-    font-family: var(--mono);
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--accent-ink);
-}
-
-.guide-body h2 {
+.guide-toc h2 {
     margin: 0 0 4px;
-    font-size: 1rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.guide-toc h2 a {
     color: var(--ink);
 }
 
-.guide-body p {
-    margin: 0;
-    font-size: .84rem;
-    line-height: 1.7;
-    color: var(--ink-2);
-}
-
-.guide-who {
-    margin-top: 4px !important;
+.guide-toc-no {
+    display: inline-block;
+    min-width: 2.4em;
     font-family: var(--mono);
-    font-size: .72rem;
     color: var(--accent-ink);
 }
 
-.guide-note {
-    margin: 24px 0 0;
-    font-size: .84rem;
-    color: var(--muted);
+.guide-toc > li > p {
+    margin: 0 0 10px 2.9rem;
+    font-size: .86rem;
+    color: #4A6A86;
+}
+
+.guide-toc-sections {
+    margin: 0 0 0 2.9rem;
+    padding-left: 1.4em;
+    columns: 2;
+    column-gap: 32px;
+    font-size: .86rem;
+}
+
+.guide-toc-sections li {
+    break-inside: avoid;
 }
 
 @media (max-width: 720px) {
-    .guide-item {
-        grid-template-columns: 1fr;
-        gap: 10px;
+    .guide-toc > li > p,
+    .guide-toc-sections {
+        margin-left: 0;
+    }
+
+    .guide-toc-sections {
+        columns: 1;
     }
 }
 

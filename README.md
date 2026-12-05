@@ -20,7 +20,7 @@ config/                設定（common / 本番 settings.py / 開発 settings_de
 home/                  公開サイトの6ページ＋作成中ページ（モデルは持たず、表示だけ）
   forms.py             参加フォーム（/join/apply/）。入力内容をメールで送るだけで DB には残さない（クラスへの招待は views.py）
   templates/home/      index / news_list / wg_list / work_list / join / join_apply / join_done / guide / coming_soon / blocked（403）
-    guide/             WG 立ち上げガイドの資料 00〜04（overview / repository / setup / development / architecture）。一覧と順番は views.py の GUIDE_DOCS
+    guide/             WG 立ち上げガイドの資料 00〜04（overview / repository / setup / development / architecture）。一覧・順番・節（目次）は views.py の GUIDE_DOCS
 news/                  お知らせ（モデル＋編集画面＋admin 登録）
 catalog/               WG紹介・成果物紹介（モデル＋編集画面＋admin 登録）
 wgjoin/                WG への参加（/wg/<id>/join/）。Classroom でメンバーか確かめ、Chat スペースに追加して GitHub のチームに登録する。参加の申し込みでのクラスへの招待もここ（google.py）
@@ -60,7 +60,7 @@ docs/                  補足資料（開発の手順・技術設計・セキュ
 | `/tea/sent/` | お茶会のリンクを送ったあとのページ |
 | `/coming-soon/` | 作成中プレースホルダ |
 | `/wg/<id>/join/` | WG に参加（大学のアドレスの確認メール → GitHub のログインで進む。設定がそろったときだけ出る） |
-| `/guide/` | WG 立ち上げガイド（資料 00〜04 の一覧）。ナビには出さず、参加の完了画面と確認のメールから案内する |
+| `/guide/` | WG 立ち上げガイド（資料 00〜04 の目次。資料ごとに節を並べ、節へ直接飛べる。白地）。ナビには出さず、参加の完了画面と確認のメールから案内する |
 | `/guide/<slug>/` | WG 立ち上げガイドの資料 1 本（`overview`・`repository`・`setup`・`development`・`architecture`）。以前は pptx を配っていたのを Web ページに移した。スライドのように表紙（題と目次）と節を 1 枚ずつ、上の「前へ／次へ」（← → キーも可）で切り替え、今の節は URL の `#<節>` に入る（JS が無ければ全部を縦に並べる） |
 | `/robots.txt`・`/sitemap.xml` | 検索エンジン向け。サイトマップにはナビの公開ページと FE 対策の入口（`GATE_OPEN`）だけを載せ、編集画面・申し込みの途中・ほかのサブアプリは巡回から外す（`home/views.py`） |
 
