@@ -1,0 +1,64 @@
+# home/tea.py
+#
+# お茶会（/tea/）の日程。毎月 第1・第3土曜日の 10:00 から 30 分（settings.TEA_*）。
+# 日程は決まりごとから計算するだけで、DB には持たない。
+
+import calendar
+from datetime import datetime, timedelta
+
+from django.conf import settings
+from django.utils import timezone
+
+WEEKDAYS = '月火水木金土日'
+
+
+def _sessions_in_month(year, month, tz):
+    """その月の開催日時（開始）を早い順に返す。"""
+    # 月の最初の土曜日（calendar.SATURDAY == 5）
+    first = 1 + (calendar.SATURDAY - calendar.weekday(year, month, 1)) % 7
+    hour, minute = settings.TEA_START
+    days_in_month = calendar.monthrange(year, month)[1]
+    sessions = []
+    for week in settings.TEA_WEEKS:
+        day = first + 7 * (week - 1)
+        if day <= days_in_month:
+            sessions.append(datetime(year, month, day, hour, minute, tzinfo=tz))
+    return sessions
+
+
+def upcoming_sessions(now=None, count=2):
+    """これからの開催日時（開始）を count 件返す。開催中の回も、終わるまでは含める。"""
+    tz = timezone.get_current_timezone()
+    now = timezone.localtime(now, tz) if now else timezone.localtime(timezone.now(), tz)
+    length = timedelta(minutes=settings.TEA_MINUTES)
+
+    found = []
+    year, month = now.year, now.month
+    while len(found) < count:
+        for start in _sessions_in_month(year, month, tz):
+            if start + length > now:
+                found.append(start)
+        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+    return found[:count]
+
+
+def format_session(start):
+    """「2026年12月19日（土）10:00〜10:30」の形にする。"""
+    start = timezone.localtime(start)
+    end = start + timedelta(minutes=settings.TEA_MINUTES)
+    return (f'{start.year}年{start.month}月{start.day}日（{WEEKDAYS[start.weekday()]}）'
+            f'{start:%H:%M}〜{end:%H:%M}')
+
+
+def schedule_text():
+    """「毎月 第1・第3土曜日 10:00〜10:30」の形にする。"""
+    hour, minute = settings.TEA_START
+    start = datetime(2000, 1, 1, hour, minute)
+    end = start + timedelta(minutes=settings.TEA_MINUTES)
+    weeks = '・'.join(f'第{week}' for week in settings.TEA_WEEKS)
+    return f'毎月 {weeks}土曜日 {start:%H:%M}〜{end:%H:%M}'
+
+
+def is_ready():
+    """参加希望を受け付けられるか（Meet のリンクが設定されているか）。"""
+    return bool(settings.TEA_MEET_URL)

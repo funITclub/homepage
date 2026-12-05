@@ -742,6 +742,105 @@ class JoinPageAboutTests(TestCase):
         self.assertNotContains(self.client.get(self.url), '{%')
 
 
+MEET = 'https://meet.google.com/abc-defg-hij'
+
+
+class TeaScheduleTests(TestCase):
+    """お茶会の日程。毎月 第1・第3土曜日 10:00〜10:30。"""
+
+    def at(self, *args):
+        return timezone.make_aware(timezone.datetime(*args))
+
+    def test_first_and_third_saturdays(self):
+        from . import tea
+        # 2026年12月の土曜日は 5・12・19・26 日
+        sessions = tea.upcoming_sessions(self.at(2026, 12, 1, 9, 0), count=3)
+        self.assertEqual([s.day for s in sessions], [5, 19, 2])  # 次は 2027年1月2日
+        self.assertEqual(sessions[2].month, 1)
+        self.assertEqual((sessions[0].hour, sessions[0].minute), (10, 0))
+
+    def test_session_counts_until_it_ends(self):
+        from . import tea
+        self.assertEqual(tea.upcoming_sessions(self.at(2026, 12, 5, 10, 20), count=1)[0].day, 5)
+        self.assertEqual(tea.upcoming_sessions(self.at(2026, 12, 5, 10, 30), count=1)[0].day, 19)
+
+    def test_text(self):
+        from . import tea
+        self.assertEqual(tea.schedule_text(), '毎月 第1・第3土曜日 10:00〜10:30')
+        self.assertEqual(tea.format_session(self.at(2026, 12, 19, 10, 0)),
+                         '2026年12月19日（土）10:00〜10:30')
+
+
+@override_settings(TEA_MEET_URL=MEET)
+class TeaTests(TestCase):
+    """お茶会（/tea/）。参加希望のポップアップで大学のアドレスを受け取り、Meet のリンクをメールで送る。"""
+
+    def setUp(self):
+        cache.clear()
+        self.url = reverse('home:tea')
+
+    def test_opens_without_login_and_does_not_show_the_link(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '毎月 第1・第3土曜日 10:00〜10:30')
+        self.assertContains(response, 'data-tea-open')
+        self.assertContains(response, '<dialog class="tea-dialog"')
+        self.assertNotContains(response, MEET)
+
+    def test_top_card_leads_here(self):
+        html = self.client.get(reverse('home:index')).content.decode()
+        hero = html.split('<section class="hero">')[1].split('</section>')[0]
+        self.assertIn(f'<a class="hero-sublink" href="{self.url}">', hero)
+        self.assertIn('お茶会やってます', hero)
+        self.assertIn('<span class="hero-sublink-bubble" aria-hidden="true">Click</span>', hero)
+        self.assertIn('会員とお茶しながら<span class="nowrap">気楽に話しませんか？</span>', hero)
+
+    def test_sends_the_link_to_a_university_address_and_tells_the_staff(self):
+        response = self.client.post(self.url, {'email': 'bu0000000000@bukkyo-u.ac.jp'})
+        self.assertRedirects(response, reverse('home:tea_sent'))
+        self.assertEqual(len(mail.outbox), 2)
+        notification, sent = mail.outbox
+
+        # 運営あて。返信すると参加希望の人に届く。Meet のリンクは書かない
+        self.assertEqual(notification.to, [settings.JOIN_NOTIFY_EMAIL])
+        self.assertEqual(notification.reply_to, ['bu0000000000@bukkyo-u.ac.jp'])
+        self.assertIn('お茶会の参加希望', notification.subject)
+        self.assertIn('bu0000000000@bukkyo-u.ac.jp', notification.body)
+        self.assertNotIn(MEET, notification.body)
+
+        # 本人あて
+        self.assertEqual(sent.to, ['bu0000000000@bukkyo-u.ac.jp'])
+        self.assertIn(MEET, sent.body)
+        self.assertIn('毎月 第1・第3土曜日 10:00〜10:30', sent.body)
+        self.assertIn('心当たりがない場合', sent.body)
+
+    def test_rejects_other_domains_and_keeps_the_dialog_open(self):
+        response = self.client.post(self.url, {'email': 'someone@gmail.com'})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertContains(response, '大学から発行されたメールアドレス（@bukkyo-u.ac.jp）を入力してください。')
+        self.assertContains(response, 'data-open')
+
+    def test_has_only_the_email_field(self):
+        """自由記述は持たない（他人のアドレスに任意の文章を送れないように）。"""
+        from .forms import TeaForm
+        self.assertEqual(list(TeaForm().fields), ['email'])
+
+    @override_settings(TEA_MEET_URL='')
+    def test_not_ready_without_the_link(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, '参加の受付は準備中です。')
+        self.assertNotContains(response, '<dialog')
+        self.client.post(self.url, {'email': 'bu0000000000@bukkyo-u.ac.jp'})
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_sent_page_has_no_form(self):
+        response = self.client.get(reverse('home:tea_sent'))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, '<form')
+        self.assertNotContains(response, 'data-tea-open')
+
+
 class GuideTests(TestCase):
     """WG 立ち上げガイド（/guide/）。参加の完了画面とメールからの案内先。"""
 
@@ -807,7 +906,7 @@ class SearchEngineTests(TestCase):
         response = self.client.get('/sitemap.xml')
         self.assertEqual(response.status_code, 200)
         body = response.content.decode()
-        for path in ['/', '/news/', '/wg/', '/works/', '/join/', '/fe/']:
+        for path in ['/', '/news/', '/wg/', '/works/', '/join/', '/tea/', '/fe/']:
             self.assertIn(f'<loc>https://funitclub.org{path}</loc>', body)
         self.assertNotIn('/edit/', body)
 

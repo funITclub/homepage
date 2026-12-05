@@ -9,6 +9,14 @@
     <section class="hero">
         <div class="hero-text">
             <h1>ITで<span class="accent">つくる</span>、<br>ゆる〜く<span class="accent">楽しむ</span>。</h1>
+            {# お茶会の案内。見出しの下に、白いカードで置く。サイトの中のページなので同じタブで開く。 #}
+            <a class="hero-sublink" href="{% url 'home:tea' %}">
+                {# 右上の吹き出し。押せることを知らせる飾りなので、読み上げでは飛ばす #}
+                <span class="hero-sublink-bubble" aria-hidden="true">Click</span>
+                <span class="hero-sublink-title">お茶会やってます</span>
+                {# 「、」のところで2行に分ける。狭い画面では「気楽に話しませんか？」の前で折り返す #}
+                <span class="hero-sublink-text"><span>興味はあるけど参加は迷っている方、</span><span>会員とお茶しながら<span class="nowrap">気楽に話しませんか？</span></span></span>
+            </a>
         </div>
 
         {# 問題集のリンク。ヒーローの下部（左下）に置く。別タブで開き、成果物一覧のカードと同じく通行証を付ける。 #}

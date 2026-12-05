@@ -38,8 +38,8 @@ CLASSROOM_NOTES = {
 CHAT_FAILED_NOTE = 'お知らせの Chat スペースに追加できませんでした。手作業で追加してください'
 
 
-class JoinForm(forms.Form):
-    """参加の申し込み。申込者への自動返信を送る（クラスに招待できなかったときは事務局にも）。"""
+class UniversityEmailForm(forms.Form):
+    """大学のメールアドレスだけを受け付けるフォームの土台（参加の申し込みとお茶会で同じ制約にする）。"""
 
     email = forms.EmailField(
         label='大学のメールアドレス',
@@ -60,6 +60,10 @@ class JoinForm(forms.Form):
                 '大学から発行されたメールアドレス（@{}）を入力してください。'.format(
                     settings.JOIN_ALLOWED_EMAIL_DOMAIN))
         return email
+
+
+class JoinForm(UniversityEmailForm):
+    """参加の申し込み。申込者への自動返信を送る（クラスに招待できなかったときは事務局にも）。"""
 
     def send_email(self, classroom=None, chat_added=False, chat_failed=False):
         """申込者への自動返信を送る。手作業が要るときは事務局への通知も1本の接続でまとめて送る。
@@ -164,3 +168,71 @@ def _next_step(classroom, summary, contact):
         '行き違いの可能性がありますので、\n'
         f'{contact} までお知らせください。\n\n'
     )
+
+
+class TeaForm(UniversityEmailForm):
+    """お茶会（/tea/）の参加希望。入力されたアドレスに Meet のリンクを送り、運営にも知らせる（DB には残さない）。
+
+    参加の申し込みと同じく、入力されたアドレスの持ち主は確かめていない。他人のアドレスを入れられても
+    届くのは決まった文面（日時とリンク）だけになるよう、自由記述の欄は持たせない。
+
+    運営への知らせは、参加の申し込み（手作業が要るときだけ知らせる）と違い、毎回送る。
+    お茶会は運営が出て話す会なので、誰が来るかを前もって知っておくため（2026-12-05 に決めた）。
+    """
+
+    def send_email(self, sessions):
+        """本人に Meet のリンクを、運営に参加希望があったことを、1本の接続でまとめて送る。
+
+        sessions は次回からの開催日時（home.tea.upcoming_sessions）。
+        """
+        from .tea import format_session, schedule_text
+
+        email = self.cleaned_data['email']
+        contact = public_contact_email()
+        upcoming = ''.join(
+            f'{label}: {format_session(start)}\n'
+            for label, start in zip(['次回', 'その次'], sessions)
+        )
+
+        # 運営あて。そのまま返信すれば参加希望の人に届くよう Reply-To を本人にする。
+        notification = EmailMessage(
+            subject=f'[{settings.SITE_NAME}] お茶会の参加希望',
+            body=(
+                '公開サイトのお茶会のページから参加希望がありました。\n'
+                '本人には Meet のリンクを送りました。\n\n'
+                f'メールアドレス: {email}\n'
+                f'{upcoming}\n'
+                '--\n'
+                'このメールは公開サイト（/tea/）から自動送信しています。\n'
+                'このまま返信すると参加希望の人に届きます。\n'
+            ),
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            to=notification_emails(),
+            reply_to=[email],
+        )
+
+        link = EmailMessage(
+            subject=f'[{settings.SITE_NAME}] お茶会の参加リンク',
+            body=(
+                f'{settings.SITE_NAME} のお茶会への参加希望をありがとうございます。\n'
+                '時間になったら、下のリンクから Google Meet に入ってください。\n\n'
+                '■ 参加リンク（Google Meet）\n'
+                f'{settings.TEA_MEET_URL}\n\n'
+                '■ 日時\n'
+                f'{schedule_text()}\n'
+                f'{upcoming}\n'
+                '■ 内容\n'
+                '活動の紹介と、ご質問への回答です。\n\n'
+                '■ このメールに心当たりがない場合\n'
+                '第三者があなたのメールアドレスを入力した可能性があります。\n'
+                'このメールは破棄してください。\n'
+                f'気になる場合は {contact} までお知らせください。\n\n'
+                '--\n'
+                f'{settings.SITE_NAME}（{settings.SITE_TAGLINE}）\n'
+                'このメールは自動送信です。ご質問はこのまま返信してください。\n'
+            ),
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            to=[email],
+            reply_to=[contact],
+        )
+        get_connection().send_messages([notification, link])
