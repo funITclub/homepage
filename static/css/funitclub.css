@@ -2093,6 +2093,15 @@ a.visitors-hero:hover {
     resize: vertical;
 }
 
+/* スマホでは入力例（placeholder）が欄に収まらず途中で切れるので、入力例だけ小さくする。
+ * 入力する文字は 16px 以上のまま（iPhone はそれより小さい欄を押すと画面を拡大する） */
+@media (max-width: 720px) {
+    .form-row input::placeholder,
+    .form-row textarea::placeholder {
+        font-size: .8rem;
+    }
+}
+
 .form-row input:focus,
 .form-row textarea:focus,
 .form-row select:focus {

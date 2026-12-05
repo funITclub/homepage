@@ -7,7 +7,7 @@
 {% endblock %}
 
 {% block contents %}
-<div class="container px-5 py-5">
+<div class="container px-3 px-md-5 py-5">
 
     {% if summary.total == 0 and summary.generated == 0 %}
     <div class="border rounded p-5 text-center">
@@ -97,7 +97,7 @@
 
     {% if questions %}
     <div class="table-responsive">
-        <table class="table table-sm align-middle">
+        <table class="table table-sm align-middle" style="min-width: 36rem;">
             <thead>
             <tr class="small text-muted">
                 <th>問題文</th>

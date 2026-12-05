@@ -48,7 +48,7 @@ export function EventCard({ event, today, now, highlighted, onRename, onDelete }
           <p className="cd-date">
             {formatDate(event.date)}
             {x.delta >= 0 && event.notify && (
-              <span className="cd-accent ms-2" title="メール通知オン">
+              <span className="cd-accent ms-2 text-nowrap" title="メール通知オン">
                 <Icon name="envelope" className="me-1" />通知オン
               </span>
             )}
