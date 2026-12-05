@@ -15,6 +15,10 @@ urlpatterns = [
     path('join/apply/', views.JoinApplyView.as_view(), name='join_apply'),
     path('join/apply/done/', views.JoinDoneView.as_view(), name='join_apply_done'),
 
+    # お茶会。ナビには置かず、TOP のヒーローのカードから来る。
+    path('tea/', views.TeaView.as_view(), name='tea'),
+    path('tea/sent/', views.TeaSentView.as_view(), name='tea_sent'),
+
     # WG 立ち上げガイド（資料）。ナビには置かず、参加の完了画面とメールから案内する。
     path('guide/', views.GuideView.as_view(), name='guide'),
 

@@ -32,7 +32,8 @@ from wgjoin.config import can_add_to_club_chat, can_invite_to_club, club_chat_sp
 from wgjoin.config import is_enabled as wgjoin_enabled
 from wgjoin.http import ServiceError
 
-from .forms import JoinForm
+from . import tea
+from .forms import JoinForm, TeaForm
 from .models import BlockedIp
 from .netutils import client_ip
 from .notifications import send_block_notification
@@ -327,6 +328,66 @@ class JoinDoneView(NavMixin, TemplateView):
 
 
 @method_decorator(login_not_required, name='dispatch')
+class TeaView(NavMixin, FormView):
+    """お茶会。日時と内容を案内し、「参加する」のポップアップで大学のアドレスを受け取って、
+    Meet のリンクをメールで送る。運営にも参加希望があったことを毎回知らせる（forms.TeaForm）。
+
+    参加の申し込み（JoinApplyView）と同じく、アドレスは DB にもログにも残さない。
+    連続送信の数え方と遮断も同じ（detect_and_block_burst_submissions）。
+    Meet のリンク（settings.TEA_MEET_URL）が未設定のあいだは、日時だけを出して受け付けない。
+    """
+
+    template_name = 'home/tea.html'
+    form_class = TeaForm
+    #: 送信後はこのページに戻さず、完了ページへ送る（JoinDoneView と同じ理由）
+    success_url = reverse_lazy('home:tea_sent')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['schedule'] = tea.schedule_text()
+        context['sessions'] = [tea.format_session(start) for start in tea.upcoming_sessions()]
+        context['ready'] = tea.is_ready()
+        # 入力に誤りがあったときは、ポップアップを開いたまま出し直す
+        context['open_dialog'] = context['form'].is_bound
+        return context
+
+    def post(self, request, *args, **kwargs):
+        ActionCount.record_now(request, 'tea_apply')
+        return super().post(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        if not tea.is_ready():
+            form.add_error(None, 'いまは参加を受け付けていません。')
+            return self.form_invalid(form)
+
+        detect_and_block_burst_submissions(self.request)
+        try:
+            form.send_email(tea.upcoming_sessions())
+        except (smtplib.SMTPException, OSError, BadHeaderError):
+            logger.exception('お茶会のリンクのメール送信に失敗しました')
+            form.add_error(None, 'メールの送信に失敗しました。'
+                                 'お手数ですが時間をおいて再度お試しください。')
+            return self.form_invalid(form)
+
+        # アドレスはログに残さない
+        logger.info('お茶会の参加希望を受け付けました')
+        return super().form_valid(form)
+
+
+@method_decorator(login_not_required, name='dispatch')
+class TeaSentView(NavMixin, TemplateView):
+    """お茶会のリンクを送ったあとのページ。押し直しで遮断に当たらないよう、フォームは置かない。"""
+
+    template_name = 'home/tea_sent.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['schedule'] = tea.schedule_text()
+        context['sessions'] = [tea.format_session(start) for start in tea.upcoming_sessions()]
+        return context
+
+
+@method_decorator(login_not_required, name='dispatch')
 class ComingSoonView(NavMixin, TemplateView):
     """サブアプリ（WGごとのWebアプリ・成果物ページ）の作成中プレースホルダ。
 
@@ -361,7 +422,7 @@ class ComingSoonView(NavMixin, TemplateView):
 
 #: サイトマップに載せるページ（URL名）。ナビにある公開ページと、直に開けるサブアプリ
 #: （settings.GATE_OPEN）の入口だけを並べる
-SITEMAP_PAGES = ['home:index', 'home:news_list', 'home:wg_list', 'home:work_list', 'home:join',
+SITEMAP_PAGES = ['home:index', 'home:news_list', 'home:wg_list', 'home:work_list', 'home:join', 'home:tea',
                  'fe:index']
 
 

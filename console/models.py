@@ -74,6 +74,7 @@ class ActionCount(models.Model):
     #: 数えるボタン。値はコンソールに出す名前
     ACTIONS = {
         'join_apply': '申し込みページの「申し込む」ボタン',
+        'tea_apply': 'お茶会のポップアップの「送る」ボタン',
     }
 
     #: WG への参加のボタン（name は「<キー>:<WG の pk>」）。値はコンソールに出す名前
