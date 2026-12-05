@@ -351,9 +351,8 @@ const post = <T,>(path: string, body: unknown = {}) =>
 
 export const api = {
   me: () => request<Me>('me/'),
-  // keep：ブラウザを閉じても ID を保持する（ダッシュボードのポップアップの「次回から表示しない」）
-  enter: (code: string, action: 'enter' | 'create', keep = false) =>
-    post<Me & Message>('enter/', { code, action, keep }),
+  enter: (code: string, action: 'enter' | 'create') =>
+    post<Me & Message>('enter/', { code, action }),
   leave: () => post<Me & Message>('leave/'),
   pageview: (page: string) => post<void>('pageview/', { page }),
   dashboard: () => request<Dashboard>('dashboard/'),

@@ -145,7 +145,7 @@ class PassReportForm(forms.Form):
 
 # 画面の名前と同じ ID は紛らわしいので作れないようにしておく
 # （ID は URL に出さないので、ぶつかりはしない）。
-RESERVED_CODES = {'quiz', 'learn', 'stats', 'history', 'pass', 'manage', 'enter', 'guide', 'about', 'console', 'mypage', 'id'}
+RESERVED_CODES = {'quiz', 'learn', 'stats', 'history', 'pass', 'manage', 'enter', 'guide', 'about', 'console', 'mypage', 'id', 'register'}
 
 
 class LearnerForm(forms.Form):
@@ -180,7 +180,7 @@ class LearnerForm(forms.Form):
                 raise forms.ValidationError('その ID は既に使われています。')
         else:
             if exists is None:
-                # code='not_found'：ダッシュボードのポップアップは、これを見て「新規作成しますか？」を出す
+                # code='not_found'：/id/ の画面（EnterPage.tsx）は、これを見て「新規作成しますか？」を出す
                 raise forms.ValidationError(
                     'その ID はまだありません。初めてなら「新しく作る」を押してください。',
                     code='not_found',

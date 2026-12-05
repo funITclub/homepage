@@ -285,7 +285,7 @@ class EnterAPI(FeAPI):
         form = LearnerForm({'code': request.data.get('code', '')}, creating=creating)
         if not form.is_valid():
             errors = form.errors.get('code') or ['ID を入力してください。']
-            # not_found：形は正しいが、まだ無い ID で入ろうとした（ポップアップが作成の確認を出す）
+            # not_found：形は正しいが、まだ無い ID で入ろうとした（/id/ の画面が作成の確認を出す）
             not_found = any(e.code == 'not_found' for e in form.errors.as_data().get('code', []))
             return Response({'detail': errors[0], 'errors': list(errors), 'not_found': not_found},
                             status=status.HTTP_400_BAD_REQUEST)
@@ -296,8 +296,7 @@ class EnterAPI(FeAPI):
         else:
             learner = form.learner
             message = 'ID「{}」で入りました。'.format(learner.code)
-        # keep：ダッシュボードのポップアップで「次回から表示しない」に印を付けて入った（views._enter）
-        _enter(request._request, learner, keep=bool(request.data.get('keep')))
+        _enter(request._request, learner)
         return Response({**me_json(learner), 'message': message})
 
 
@@ -793,11 +792,6 @@ def plan_json(study_plan, today):
 
 # ---------------------------------------------------------------- 問題メール（fe.mail）
 
-# ID なしで登録したメールの登録の番号。ID が無いので、このブラウザのセッションで覚えておく
-# （確認待ちの表示と、確認のメールを続けて送らせないために使う）
-SESSION_MAIL = 'fe_mail_subscription_id'
-
-
 def mail_json(subscription, learner):
     """問題メールの欄に要るもの。登録済みか（伏せたアドレス）、確認待ちか、ID に記録するか。"""
     mail.purge_pending()
@@ -816,31 +810,30 @@ def mail_json(subscription, learner):
 class MailAPI(LearnerAPI):
     """問題メールの登録。アドレスに確認のメールを送る（登録はリンクを開いて「受け取る」を押してから）。
 
-    ID で入っていれば、その ID の登録になり、メールで答えた分をその ID の学習履歴に足す。
-    ID なしなら、ID を持たない登録になり、メールで答えた分はみんなの集計にだけ数える
-    （ID なしの記録はブラウザを閉じると使えなくなるので、それにはひも付けない）。
+    登録できるのは ID で入っている人だけ（ユーザーの指示。ダッシュボードの問題メールの欄も ID ありのときだけ出す）。
+    その ID の登録になり、メールで答えた分をその ID の学習履歴に足す。
+    以前は ID なしでも登録でき、ID を持たない登録（learner が空）になった。その登録は残っていれば
+    送り続け、答えた分はみんなの集計にだけ数える（mail.py）。新しくは作らない。
     送り方は1つだけ（9〜18時の毎時に3問）なので、選ぶものはない。登録したあとは、画面から
     アドレスを変えられない（解除はメールのリンクから）。
     """
 
-    def subscription(self, request, create=False):
-        if not self.learner.is_temporary:
-            if create:
-                return MailSubscription.objects.get_or_create(learner=self.learner)[0]
-            return MailSubscription.objects.filter(learner=self.learner).first()
-        subscription = MailSubscription.objects.filter(
-            pk=request.session.get(SESSION_MAIL), learner__isnull=True,
-        ).first()
-        if subscription is None and create:
-            subscription = MailSubscription.objects.create(learner=None)
-            request.session[SESSION_MAIL] = subscription.pk
-        return subscription
+    def subscription(self, create=False):
+        """いまの ID の登録。ID なしなら None（ID なしでは登録しない）。"""
+        if self.learner.is_temporary:
+            return None
+        if create:
+            return MailSubscription.objects.get_or_create(learner=self.learner)[0]
+        return MailSubscription.objects.filter(learner=self.learner).first()
 
     def get(self, request):
-        return Response(mail_json(self.subscription(request), self.learner))
+        return Response(mail_json(self.subscription(), self.learner))
 
     def post(self, request):
-        subscription = self.subscription(request, create=True)
+        if self.learner.is_temporary:
+            return Response({'detail': '問題メールは、ID を登録すると受け取れます。'},
+                            status=status.HTTP_403_FORBIDDEN)
+        subscription = self.subscription(create=True)
         if subscription.email:
             return Response({'detail': '問題メールは登録済みです。アドレスの変更と解除は、届いたメールのリンクからできます。'},
                             status=status.HTTP_400_BAD_REQUEST)

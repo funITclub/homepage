@@ -1,6 +1,7 @@
 // 画面の枠。見出し（アプリ名・メニュー・いまの ID）と、アドレスごとの画面。
 //
-// ダッシュボードは ID の有無にかかわらず /（ID は URL に出さない）。ID で入る・作るのは /id/。
+// ダッシュボードは ID の有無にかかわらず /（ID は URL に出さない）。ID で入る・作るのは /id/、
+// ID を登録するとできることのまとめと登録は /register/（ダッシュボードのカードから）。
 // 見出しの ID の表示とダッシュボードの中身が ID の有無で変わるので、いま入っている記録（me）を
 // 最初に読み、読めてから画面を出す。
 // ID で入ったら EnterPage が setMe で入れかえる。
@@ -22,6 +23,7 @@ import { LearnStartPage } from './LearnStartPage'
 import { QuizPage } from './QuizPage'
 import { StatsPage } from './StatsPage'
 import { PlanPage } from './PlanPage'
+import { RegisterPage } from './RegisterPage'
 import { LoadError, Loading } from './Status'
 import { ToastProvider } from './toast'
 import { useButtonFlash } from './useButtonFlash'
@@ -61,6 +63,7 @@ export function App() {
               <Routes>
                 <Route path="/" element={<IndexRoute />} />
                 <Route path="/id/" element={<IdRoute />} />
+                <Route path="/register/" element={<RegisterRoute />} />
                 <Route path="/about/" element={<GuidePage />} />
                 <Route path="/guide/" element={<Navigate to="/about/" replace />} />
                 <Route path="/quiz/" element={<QuizPage />} />
@@ -97,7 +100,7 @@ function Header({ me }: { me: Me | null }) {
           <Link to="/">基本情報技術者試験 対策</Link>
         </h1>
         {/* いまの ID は題名の行の右に置く（メニューに混ぜると、幅によって行の頭に落ちるため）。
-            ID なしのときは「ID で入る」だけ（ダッシュボードのポップアップを「次回から表示しない」にしたあとの入り口） */}
+            ID なしのときは「ID で入る」だけ（ID を入れる入り口はここだけ） */}
         {me?.code && (
           <span className="fe-id">
             ID: <strong>{me.code}</strong>
@@ -122,7 +125,8 @@ function Header({ me }: { me: Me | null }) {
   )
 }
 
-/** /：ダッシュボード。ページビューは ID の有無で分けて数える（ID ありは以前の「マイページ」の欄） */
+/** /：ダッシュボード。ページビューは ID の有無で index・mypage を送り分ける（以前の「マイページ」の名残）。
+ *  コンソールでは同じ「ダッシュボード」の行に足す（apps/fe/pageviews.py） */
 function IndexRoute() {
   const { me } = useMe()
   return <DashboardWithView page={me.code ? 'mypage' : 'index'} />
@@ -134,6 +138,13 @@ function IdRoute() {
   const [params] = useSearchParams()
   if (me.code && !params.has('switch')) return <Navigate to="/" replace />
   return <EnterPage />
+}
+
+/** /register/：ID を登録するとできることと、ID の登録。ID で入っていればダッシュボードへ */
+function RegisterRoute() {
+  const { me } = useMe()
+  if (me.code) return <Navigate to="/" replace />
+  return <RegisterPage />
 }
 
 function DashboardWithView({ page }: { page: string }) {

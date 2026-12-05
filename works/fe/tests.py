@@ -1080,31 +1080,6 @@ class LearnerIdTests(TestCase):
         self.assertRedirects(response, reverse('fe:index'), fetch_redirect_response=False)
         self.assertNotIn(SESSION_LEARNER, self.client.session)
 
-    def test_keep_holds_the_id_after_the_browser_is_closed(self):
-        """ポップアップで「次回から表示しない」に印を付けて入ると（keep）、閉じても ID を保持する。
-
-        Cookie に期限が付き、セッションが切れても Cookie から入り直す。
-        """
-        learner = Learner.objects.create(code='keeper')
-        response = api_post(self.client, 'api_enter', {'code': 'keeper', 'action': 'enter', 'keep': True})
-        self.assertEqual(response.status_code, 200)
-        cookie = response.cookies[LEARNER_COOKIE]
-        self.assertNotEqual(cookie['max-age'], '')
-
-        # セッションが切れても、Cookie が残っていれば入り直す
-        session = self.client.session
-        session.pop(SESSION_LEARNER)
-        session.save()
-        self.assertEqual(self.client.get(reverse('fe:stats')).status_code, 200)
-        self.assertEqual(self.client.session[SESSION_LEARNER], learner.pk)
-
-    def test_without_keep_entering_again_drops_the_kept_cookie(self):
-        """保持していても、印を付けずに入り直せば、閉じたら消える Cookie に戻る。"""
-        Learner.objects.create(code='keeper')
-        api_post(self.client, 'api_enter', {'code': 'keeper', 'action': 'enter', 'keep': True})
-        response = self._post('keeper', 'enter')
-        self.assertEqual(response.cookies[LEARNER_COOKIE]['max-age'], '')
-
     def test_starting_without_an_id_is_also_forgotten(self):
         """履歴を残さずに始めた場合も同じ。閉じたら入口からになる。"""
         response = self.client.get(reverse('fe:index'))
@@ -1129,15 +1104,32 @@ class LearnerIdTests(TestCase):
         self.client.get(reverse('fe:index'))
         self.assertEqual(Learner.objects.filter(code__isnull=True).count(), 1)
 
-    def test_dashboard_without_an_id_shows_the_id_popup(self):
-        """ID なしのダッシュボードを開くと、ID の入力のポップアップを出す（IdPopup.tsx）。
-        「入室」「ID なしで入室」と「次回から表示しない」。無い ID なら「新規作成しますか？」。問題メールの欄は ID なしでも出す。"""
+    def test_register_page_opens_without_an_id(self):
+        """/fe/register/：ID を登録するとできることのまとめと、ID の登録。ID なしでも開ける。
+        ダッシュボードのいちばん下の「ID を登録する」のリンク（ID なしのときだけ）から開く。"""
+        self.assertEqual(reverse('fe:register'), '/fe/register/')
+        response = self.client.get(reverse('fe:register'))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'fe/app.html')
+        page = frontend_source('RegisterPage.tsx')
+        for text in ('ID を登録するとできること', 'plan&check', '>登録する</button>', 'to="/id/"'):
+            self.assertIn(text, page)
+        self.assertIn("api.enter(code, 'create')", page)
+        app = frontend_source('App.tsx')
+        self.assertIn('<Route path="/register/" element={<RegisterRoute />} />', app)
+        dashboard = frontend_source('Dashboard.tsx')
+        self.assertIn('{!me.code && <RegisterLink />}', dashboard)
+        self.assertIn('to="/register/"', dashboard)
+        # 画面の名前は ID として作れない
+        self.assertEqual(self._post('register', 'create').status_code, 400)
+
+    def test_dashboard_without_an_id_shows_no_id_popup(self):
+        """ID を使わない利用を想定し、ダッシュボードに ID の入力のポップアップは出さない。
+        問題メールの欄は ID 登録者だけに出す。"""
         source = frontend_source('Dashboard.tsx')
-        self.assertIn("{me.is_temporary && <IdPopup", source)
-        self.assertIn("      <MailSection />", source)
-        popup = frontend_source('IdPopup.tsx')
-        for label in ('>入室</button>', '>ID なしで入室</button>', '次回から表示しない', '新規作成しますか？'):
-            self.assertIn(label, popup)
+        self.assertNotIn('IdPopup', source)
+        self.assertFalse((FRONTEND / 'IdPopup.tsx').exists())
+        self.assertIn("{me.code && <MailSection />}", source)
         self.client.get(reverse('fe:index'))
         self.assertEqual(api_get(self.client, 'api_mail').json()['with_id'], False)
 
@@ -1228,7 +1220,7 @@ class LearnerIdTests(TestCase):
         response = self._post('nobody', 'enter')
         self.assertEqual(response.status_code, 400)
         self.assertIn('その ID はまだありません', response.json()['detail'])
-        # ダッシュボードのポップアップは not_found を見て「新規作成しますか？」を出す
+        # /id/ の画面は not_found を見て「新規作成しますか？」を出す
         self.assertTrue(response.json()['not_found'])
         self.assertFalse(Learner.objects.exists())
 
@@ -1252,7 +1244,7 @@ class LearnerIdTests(TestCase):
         self.assertTemplateUsed(response, 'fe/app.html')
         self.assertEqual(api_get(self.client, 'api_me').json()['entered'], False)
         self.assertEqual(self.client.get('/fe/enter/').status_code, 404)
-        # ヘッダーの「ID で入る」の先も、ポップアップと同じ「入室」と新規作成の確認。説明文は出さない
+        # ヘッダーの「ID で入る」の先は「入室」と新規作成の確認。説明文は出さない
         enter = frontend_source('EnterPage.tsx')
         self.assertIn('>入室</button>', enter)
         self.assertIn('を新規作成しますか？', enter)
@@ -3261,23 +3253,35 @@ class MailTests(TestCase):
         self.assertEqual(MailSubscription.objects.exclude(pending_email_enc='').count(), 0)
 
     def _subscribe_without_id(self, email='anon@example.com'):
-        """ID なしで入ったブラウザから登録し、確認のリンクで確定する。"""
+        """以前に ID なしで登録された分（learner が空）を、確認のリンクで確定した形で置く。
+        いまは画面からも API からも ID なしでは登録できない。"""
+        from .models import MailSubscription
+        subscription = MailSubscription.objects.create(learner=None)
+        subscription.pending_email = email
+        subscription.link_sent_at = timezone.now()
+        subscription.save()
+        from .mail import send_confirmation
+        send_confirmation(subscription)
+        self.client_class().post(self._link(self.outbox.outbox[-1]))
+        subscription.refresh_from_db()
+        self.assertEqual(subscription.email, email)
+        return subscription
+
+    def test_mail_cannot_be_registered_without_an_id(self):
+        """問題メールは ID 登録者だけ。ID なしで登録しようとすると 403 で、登録も確認のメールも作らない。"""
         from .models import MailSubscription
         client = self.client_class()
         client.get(reverse('fe:index'))
-        response = api_post(client, 'api_mail', {'email': email})
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()['with_id'], False)
-        self.assertTrue(response.json()['pending'])
-        client.post(self._link(self.outbox.outbox[-1]))
-        subscription = MailSubscription.objects.get(learner__isnull=True)
-        self.assertEqual(subscription.email, email)
-        self.assertTrue(api_get(client, 'api_mail').json()['registered'])
-        return client, subscription
+        response = api_post(client, 'api_mail', {'email': 'anon@example.com'})
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(MailSubscription.objects.filter(learner__isnull=True).exists())
+        self.assertEqual(len(self.outbox.outbox), 0)
+        self.assertEqual(api_get(client, 'api_mail').json(),
+                         {'registered': False, 'masked_email': '', 'pending': False, 'with_id': False})
 
-    def test_mail_can_be_received_without_an_id(self):
-        """ID なしでも登録できる。ID の記録（ブラウザを閉じると使えなくなる）にはひも付けない。"""
-        client, subscription = self._subscribe_without_id()
+    def test_earlier_registrations_without_an_id_still_work(self):
+        """以前に ID なしで登録された分は、確認のリンクで確定でき、ID にはひも付かない。"""
+        subscription = self._subscribe_without_id()
         self.assertIsNone(subscription.learner)
         self.assertNotIn('ID「', self.outbox.outbox[0].body)
         self.assertIn('みんなの集計にだけ数えます', self.outbox.outbox[0].body)
@@ -3312,7 +3316,7 @@ class MailTests(TestCase):
         """同じアドレスで別の登録を確定したら、前の登録は止める（ID あり→ID なしでも、その逆でも）。"""
         from .models import MailSubscription
         mine = self._subscribe(email='same@example.com')
-        _client, anonymous = self._subscribe_without_id(email='same@example.com')
+        anonymous = self._subscribe_without_id(email='same@example.com')
         mine.refresh_from_db()
         self.assertEqual(mine.email, '')
         self.assertEqual(anonymous.email, 'same@example.com')
@@ -3322,15 +3326,12 @@ class MailTests(TestCase):
         """ID なしの登録は、確認の期限が切れたり解除したりしてアドレスが無くなったら消す。"""
         from .mail import purge_pending
         from .models import MailSubscription
-        client = self.client_class()
-        client.get(reverse('fe:index'))
-        api_post(client, 'api_mail', {'email': 'late@example.com'})
+        late = MailSubscription(learner=None, link_sent_at=timezone.now() - timezone.timedelta(hours=2))
+        late.pending_email = 'late@example.com'
+        late.save()
         self.assertEqual(MailSubscription.objects.filter(learner__isnull=True).count(), 1)
-        MailSubscription.objects.update(link_sent_at=timezone.now() - timezone.timedelta(hours=2))
         purge_pending()
         self.assertFalse(MailSubscription.objects.filter(learner__isnull=True).exists())
-        # 期限が切れたら、また登録し直せる
-        self.assertEqual(api_post(client, 'api_mail', {'email': 'late@example.com'}).status_code, 200)
 
     def test_the_screen_has_nothing_to_choose(self):
         """送り方は1つだけ。画面はアドレスを入れて受け取るだけ（解除は届いたメールのリンクから）。"""
