@@ -327,11 +327,12 @@ WG のリポジトリは公開（2026-12-10〜。main を守るルールセッ�
 
 - 取り込むのはアプリのフォルダーだけで、WG 側の `config/` や `manage.py` は入れない。1 つの
   リポジトリに複数のアプリがあるときは `take` に並べる（並べなかったものは本番に載らない）。
-- WG の活動ページ（紹介・構想資料・チケットの一覧）は `<WG>_activity` を `/<WG>/activity/` に置く
+- WG の活動ページ（紹介・構想資料・チケットと PR の一覧）は `<WG>_activity` を `/<WG>/activity/` に置く
   （[funITclub/claude-plugins](https://github.com/funITclub/claude-plugins) の wg-activity スキル）。
   チケットは会員が WG のリポジトリの Issue（と org の Project）に GitHub で直接書き、活動ページは
-  それを GitHub App（funitclub-wg-join、Issues と Projects の読み取り）で読んで出すだけ。題名と
-  本文は一般公開する（担当者・コメント・画像は出さない）。手順は [deploy.txt](deploy.txt) の
+  それを GitHub App（funitclub-wg-join、Issues・Pull requests・Projects の読み取り）で読んで出すだけ。
+  PR も同じリポジトリから読む（wg-activity 0.5.0〜）。題名と本文は一般公開する（担当者・書いた人・
+  レビューした人・コメント・画像は出さない）。手順は [deploy.txt](deploy.txt) の
   「WG の活動ページのチケット」。
   WG 一覧のカードには、編集画面で追加リンク「活動ページ」として登録する。`/<WG>/` は WG が作る
   Web アプリのために空けておく。
