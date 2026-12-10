@@ -33,7 +33,8 @@ PC に入れるのは **VS Code・Git・Docker Desktop の 3 つだけ**。Pytho
 | Git | 変更の記録と、GitHub とのやりとり |
 | Docker Desktop | コンテナ（作業部屋）を動かす。起動しておくだけで触らない |
 
-WG のリポジトリは [funITclub/wg-template](https://github.com/funITclub/wg-template) から作る。
+WG のリポジトリは [funITclub/wg-template](https://github.com/funITclub/wg-template) から作る
+（運営が `python manage.py wgjoin_create_repo <名前>` で作る。手順は deploy.txt）。
 中身の作りは homepage と同じなので、この手順がそのまま使える。
 
 ## 0. 始める前に確かめること

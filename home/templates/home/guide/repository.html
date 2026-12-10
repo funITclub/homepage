@@ -11,11 +11,11 @@
         </li>
         <li>
             <strong>作る <span class="gd-tag">一度だけ</span></strong>
-            <span>テンプレートからリポジトリを作り、main を守るルールを掛ける</span>
+            <span>コマンド 1 回で、リポジトリ・main を守るルール・チームの Write まで</span>
         </li>
         <li>
-            <strong>チーム <span class="gd-tag">一度だけ</span></strong>
-            <span>WG のチームを作り、リポジトリに Write を付ける</span>
+            <strong>チーム <span class="gd-tag">確かめる</span></strong>
+            <span>チームはコマンドが作る。メンバーは入れない</span>
         </li>
         <li>
             <strong>つなぐ <span class="gd-tag">一度だけ</span></strong>
@@ -72,53 +72,52 @@
 
 <section class="gd-sec" id="create">
     <p class="gd-label">// 01　手順 2　作る</p>
-    <h2>テンプレートからリポジトリを作る</h2>
+    <h2>コマンド 1 回でリポジトリを作る</h2>
     <div class="gd-split">
         <ol class="gd-steps">
             <li>
-                <strong>wg-template を開く</strong>
-                <span><a href="https://github.com/funITclub/wg-template" target="_blank" rel="noopener noreferrer">github.com/funITclub/wg-template</a></span>
+                <strong>手元の homepage で流す</strong>
+                <span>gh（GitHub CLI）に org の管理者のアカウントでログインしたパソコンで。作業部屋には gh が無い（画面の例）</span>
             </li>
             <li>
-                <strong>「Use this template」を押す</strong>
-                <span>右上の緑のボタン →「Create a new repository」</span>
+                <strong>名前は <code>wg-</code> を除いた部分</strong>
+                <span>英小文字・数字・ハイフン（例 <code>countdown</code> → <code>wg-countdown</code>）</span>
             </li>
             <li>
-                <strong>Owner を funITclub にする</strong>
-                <span>自分のアカウントのままにしない</span>
+                <strong>公開のリポジトリができる</strong>
+                <span><a href="https://github.com/funITclub/wg-template" target="_blank" rel="noopener noreferrer">wg-template</a> から作る。誰でも読めるが、書けるのは WG のチームと運営だけ</span>
             </li>
             <li>
-                <strong>名前を <code>wg-&lt;名前&gt;</code> にする</strong>
-                <span>英小文字とハイフン（例 <code>wg-countdown</code>）</span>
+                <strong>main を守るルールとチームも済む</strong>
+                <span>homepage と同じルールセット、チーム <code>wg-&lt;名前&gt;</code> に Write</span>
             </li>
             <li>
-                <strong>Public を選んで作る</strong>
-                <span>誰でも読めるが、書けるのは WG のチームと運営だけ</span>
+                <strong>最後の「確かめました」を見る</strong>
+                <span>出なければ、理由を読んで流し直す（何度流してもよい）</span>
             </li>
         </ol>
         <figure class="gd-screen">
-            <figcaption>Create a new repository</figcaption>
-            <dl class="gd-form">
-                <dt>Owner *</dt><dd>funITclub ▾</dd>
-                <dt>Repository name *</dt><dd>wg-countdown</dd>
-                <dt>Description</dt><dd>カウントダウンのアプリを作る WG</dd>
-                <dt>公開範囲</dt><dd>◉ <strong>Public</strong>　○ Private</dd>
-            </dl>
-            <p class="gd-screen-btn">Create repository</p>
+            <figcaption>ターミナル</figcaption>
+            <p class="gd-screen-text"><code>GH_TOKEN=$(gh auth token --user &lt;管理者&gt;) python manage.py wgjoin_create_repo countdown --description "カウントダウンを作る WG"</code></p>
+            <p class="gd-screen-text">リポジトリを作りました（公開）: funITclub/wg-countdown</p>
+            <p class="gd-screen-text">ルールセット「main」を掛けました（homepage と同じ）</p>
+            <p class="gd-screen-text">チームを作りました: wg-countdown</p>
+            <p class="gd-screen-btn">確かめました: 公開・main のルール4つ・チームの Write</p>
         </figure>
     </div>
+    <p class="gd-note">GitHub の画面の「Use this template」で作ると、ルールセットとチームが付かない。必ずコマンドで作る（画面で作ってしまったら、同じコマンドを流せば足りないところが整う）。</p>
 </section>
 
 <section class="gd-sec" id="protect">
     <p class="gd-label">// 01　補足　main の守り方</p>
     <h2>main は GitHub のルールとテンプレートの仕組みで守る</h2>
     <div class="notice">
-        <p class="notice-title">運営の作業：ルールセットを掛ける</p>
+        <p class="notice-title">ルールセットはコマンドが掛ける</p>
         <p>
-            WG の main に入ったものは、次のデプロイでそのまま本番に載る。リポジトリを作ったら、homepage と同じ
-            ルールセット「main」（PR・承認 1 件・テスト必須、直接 push・削除の禁止）を写して掛ける。
-            テンプレートから作っても引き継がれないので、毎回掛ける（コマンドは deploy.txt の「WG のアプリを載せる」）。
-            無料プランでも、公開のリポジトリなら掛けられる。
+            WG の main に入ったものは、次のデプロイでそのまま本番に載る。だから main は homepage と同じ
+            ルールセット「main」（PR・承認 1 件・テスト必須、直接 push・削除の禁止）で守る。
+            テンプレートからは引き継がれないので、<a href="#create">手順 2</a> のコマンドが毎回掛ける。
+            無料プランでも、公開のリポジトリなら掛けられる。外されていたら、同じコマンドを流し直せば戻る。
         </p>
     </div>
     <div class="gd-grid gd-grid-2">
@@ -138,24 +137,20 @@
 
 <section class="gd-sec" id="team">
     <p class="gd-label">// 01　手順 3　チーム</p>
-    <h2>WG のチームを作って権限を付ける</h2>
+    <h2>WG のチームと権限を確かめる</h2>
     <div class="gd-split">
         <ol class="gd-steps">
             <li>
-                <strong>チームを作る</strong>
-                <span>org の「Teams」→「New team」。名前は <code>wg-&lt;名前&gt;</code></span>
+                <strong>チームはコマンドが作る</strong>
+                <span>名前は <code>wg-&lt;名前&gt;</code>、公開範囲は Visible</span>
             </li>
             <li>
-                <strong>公開範囲は Visible</strong>
-                <span>作った運営は maintainer で入る。そのままでよい</span>
+                <strong>流した運営は maintainer で入る</strong>
+                <span>そのままでよい</span>
             </li>
             <li>
-                <strong>リポジトリにチームを付ける</strong>
-                <span>Settings →「Collaborators and teams」→「Add teams」</span>
-            </li>
-            <li>
-                <strong>役割は「Write」</strong>
-                <span>チームを選び、Write で追加する（画面の例）</span>
+                <strong>リポジトリに Write が付く</strong>
+                <span>Settings →「Collaborators and teams」で見られる（画面の例）</span>
             </li>
             <li>
                 <strong>メンバーは入れない</strong>
