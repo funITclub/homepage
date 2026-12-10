@@ -473,7 +473,7 @@ az webapp log tail --name funITclub
 #                                 （2026-10-20 に2つの権限で取り直し、Key Vault を入れ替え済み）
 #   GitHub App                  : funitclub-wg-join（org funITclub 所有・インストール済み）
 #                                 App ID 4998453 / 権限は Organization の Members: Read and write
-#                                 （活動ページのチケットを読むため、Issues と Projects の Read-only も足す。
+#                                 （活動ページのチケットと PR を読むため、Issues・Pull requests・Projects の Read-only も足す。
 #                                  下の「WG の活動ページのチケット」）
 #                                 Redirect URI: https://funitclub.org/wg/join/github/callback/
 #                                              （手元用に localhost:8000 / 8010 も登録）
@@ -512,7 +512,7 @@ az webapp log tail --name funITclub
 #    - Callback URL: https://funitclub.org/wg/join/github/callback/（手元用に localhost も足せる）
 #    - Webhook: Active を外す
 #    - 権限: Organization permissions の Members を Read and write、Projects を Read-only。
-#      Repository permissions の Issues を Read-only（後の 2 つは活動ページのチケット用）
+#      Repository permissions の Issues と Pull requests を Read-only（後の 3 つは活動ページのチケット・PR 用）
 #    - 作ったら Client secret と Private key（.pem）を発行し、org funITclub に Install する
 #      （Repository access は All repositories）
 # 4. App Service の設定を入れる（一覧は README の「環境変数（本番）」）。
@@ -780,12 +780,14 @@ az webapp start --name funITclub
 ########################################
 
 # 活動ページ（/<WG>/activity/、funITclub/claude-plugins の wg-activity スキル）は、チケットを
-# WG のリポジトリの Issue と org の Project から読んで出す。書くのは会員が GitHub で直接行い、
-# 活動ページには書き込む画面が無い。題名と本文は一般公開する（担当者・コメント・画像は出さない）。
+# WG のリポジトリの Issue と org の Project から、PR（0.5.0〜）を同じリポジトリから読んで出す。
+# 書くのは会員が GitHub で直接行い、活動ページには書き込む画面も GitHub へのボタンも無い
+# （チケットと PR の番号だけが GitHub へのリンク）。題名と本文は一般公開する（担当者・書いた人・
+# レビューした人・コメント・画像は出さない）。
 #
 # 読むのは「WG への参加」と同じ GitHub App funitclub-wg-join。鍵も同じ（Key Vault の
 # funitclub-github-app-private-key）で、App Service の設定は増えない。トークンは読むたびに、
-# その WG のリポジトリの Issues（と org の Projects）の読み取りだけに絞って取る
+# その WG のリポジトリの Issues・Pull requests（と org の Projects）の読み取りだけに絞って取る
 # （活動ページのトークンに Members の書き込みは付かない）。読んだものは DB キャッシュ
 # （funitclub_cache）に 5 分置き、読めなかったら最後に読めた分（1 日とっておく）を出す。
 #
@@ -795,7 +797,8 @@ az webapp start --name funITclub
 # ---- App に権限を足す（初回のみ） ----
 # 1. org funITclub の Settings → Developer settings → GitHub Apps → funitclub-wg-join →
 #    Permissions & events
-#      Repository permissions:   Issues = Read-only（Metadata = Read-only は自動で付く）
+#      Repository permissions:   Issues = Read-only、Pull requests = Read-only
+#                                （Metadata = Read-only は自動で付く）
 #      Organization permissions: Projects = Read-only
 #    → Save changes
 # 2. org の Settings → GitHub Apps → funitclub-wg-join → Configure
@@ -804,6 +807,8 @@ az webapp start --name funITclub
 # 3. 下の「確認」で読めることを確かめる
 #   権限が入る前に活動ページを出しても、「いま GitHub からチケットを読めません」と出るだけで、
 #   紹介と構想資料は出る（ログに WARNING。通知メールは来ない）。
+#   Pull requests だけ無いときは、活動ページは PR の権限を求めずにチケットだけ出す（PR タブが出ない）。
+#   2026-12-10 時点で Pull requests は未設定。足したら Configure で「Accept new permissions」まで行う。
 #
 # ---- Project のテンプレート ----
 # ステータス・優先度・期日などを使う WG は、このテンプレートを wg-activity スキルで複製する。
