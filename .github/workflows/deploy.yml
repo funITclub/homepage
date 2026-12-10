@@ -3,7 +3,7 @@
 # pip install と collectstatic は App Service 側で走る（SCM_DO_BUILD_DURING_DEPLOYMENT=True）。
 #
 # WG のアプリは、このリポジトリには入れず、ここで取り込む（wg-apps.yml）。
-# WG のリポジトリは非公開のままで、合体するのは Azure に載せるときだけ。
+# WG のソースは WG のリポジトリで持ち、合体するのは Azure に載せるときだけ。
 # zip デプロイは丸ごと置き換えなので、どこから起動されても「homepage ＋ 登録済みの
 # WG すべて」を組み立て直す（片方だけ入れると、もう片方が消える）。
 #

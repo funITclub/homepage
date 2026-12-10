@@ -668,15 +668,31 @@ az webapp start --name funITclub
 # WG のアプリを載せる（/<アプリ名>/）
 ########################################
 
-# WG のアプリは WG のリポジトリ（非公開）で作り、homepage には入れない。デプロイのときだけ
+# WG のアプリは WG のリポジトリ（公開）で作り、homepage には入れない。デプロイのときだけ
 # wg/<名前>/ に取り込んで App Service に載せる。仕組み（なぜ取り込むのか・組み込み方・
 # requirements の合流・通行証）は README の「サブアプリ（works/・wg/）」。ここは手順だけ。
 #
-#   funITclub/wg-<名前>（非公開）         ソースの置き場。ここで開発する
+#   funITclub/wg-<名前>（公開）           ソースの置き場。ここで開発する
 #        ↓ デプロイのときだけ取り込む（wg-apps.yml）
 #   App Service funITclub の wg/<名前>/   公開はここで動く。URL は /<名前>/
 #
 # 公表できる形になったら as を works に変えるだけでよい（URL は変わらない）。
+#
+# ---- WG のリポジトリの main を守る（リポジトリを作るたび） ----
+# WG の main に入ったものは、次のデプロイでそのまま本番に載る。WG のリポジトリは公開にして
+# （2026-12-10〜。無料プランでは非公開のリポジトリにルールセットを掛けられないため）、
+# homepage と同じルールセット「main」を写して掛ける。テンプレートから作っても、ルールセットは引き継がれない。
+#   書けるのは WG のチーム（Write）と運営だけ。公開で増えるのは読む人だけ。
+#   承認は同じ WG のメンバーでも出せる（2 人そろえば main に入る）ことは承知のうえ。
+#
+#   id=$(gh api repos/funITclub/homepage/rulesets --jq '.[]|select(.name=="main").id')
+#   gh api repos/funITclub/homepage/rulesets/$id \
+#     --jq '{name,target,enforcement,conditions,bypass_actors,rules:[.rules[]|if .parameters==null then {type} else {type,parameters} end]}' \
+#     > ruleset.json
+#   gh api -X POST repos/funITclub/wg-<名前>/rulesets --input ruleset.json
+#
+# 確認（homepage と同じ4つが出ればよい：deletion・non_fast_forward・pull_request・required_status_checks）
+#   gh api repos/funITclub/wg-<名前>/rules/branches/main --jq '[.[].type]'
 #
 # ---- 使う GitHub App（初回のみ） ----
 # 1つの App で足りる。権限は次の2つだけにする。

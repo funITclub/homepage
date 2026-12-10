@@ -205,7 +205,7 @@ git config --global user.email "12345678+ユーザー名@users.noreply.github.co
    （英語表示なら「Dev Containers: Clone Repository in Container Volume...」）を選ぶ。
 4. さきほどコピーした URL を貼り付けて Enter。
    - homepage を開くときは `https://github.com/funITclub/homepage`
-   - WG のリポジトリは**非公開**なので、初回は「GitHub にサインイン」を求められる。
+   - 初めてのときは「GitHub にサインイン」を求められることがある。
      「**許可**」を押し、ブラウザで「**Authorize**」を押す（WG のチームに入っている GitHub アカウントで）。
 5. 「開発コンテナー内のリポジトリを複製すると、任意のコードが実行される場合があります」と
    出たら、URL が **funITclub のリポジトリ** であることを確かめてから先へ進む。
@@ -277,8 +277,7 @@ VS Code の左の「**ソース管理**」から操作する。
 ## 11. 秘密情報の扱い
 
 - パスワードや API キーは **コードに書かない・コミットしない**。一度 push すると、消しても
-  履歴に残る。homepage は公開リポジトリなので誰でも見られ、WG のリポジトリ（非公開）も
-  WG の全員が見られる。
+  履歴に残る。homepage も WG のリポジトリも公開なので、誰でも見られる。
 - 手元で使う値は `.env` に書く（Git には入らない）。ひな形は `.env.example`。
   作業部屋を作ったときに `.env` が無ければ自動でコピーされる。
 - 個人の大学アドレス（学籍番号）も書かない（README の「管理者と通知」を参照）。
