@@ -491,6 +491,7 @@ az webapp log tail --name funITclub
 #     WG-01 機能性タンパク質設計サジェストAI研究              → wg-protein
 #     WG-02 動画鑑賞向け 音声字幕システム開発                 → wg-subtitles
 #     WG-03 福祉従事者アセスメント&プランニング支援kit開発研究 → wg-welfare
+#     WG-04 学習会                                            → wg-benkyokai
 
 # ---- 初回のみ（作り直すとき。いまは構築済み） ----
 # 1. Google Cloud の OAuth クライアント（大学のアカウントで作る）
