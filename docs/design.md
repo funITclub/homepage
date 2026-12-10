@@ -38,7 +38,7 @@ Azure Communication Services（funitclub-comm）── リンク済みドメイ�
 | 差出人 | `settings.DEFAULT_FROM_EMAIL`＝`fun IT club <no-reply@funitclub.org>`（`JOIN_FROM_EMAIL` で変えられる）。500 の通知（`SERVER_EMAIL`）も同じ |
 | SMTP の認証 | `EMAIL_HOST_USER`（SMTP ユーザー名）と `EMAIL_HOST_PASSWORD`（シークレット）。**差出人アドレスとは別物**。シークレットは Key Vault（`funitclub-kv`）に置き、App Service の設定から参照する。読めるのは App Service のマネージド ID だけ |
 | Entra アプリの権限 | カスタムロール「funITclub Email Sender」。ACS のメール送信に要る 3 操作だけで、組み込みの所有者ロールは外してある |
-| ドメインの認証 | SPF（`include:spf.protection.outlook.com -all`）・DKIM（selector1/2 の CNAME）・DMARC（`p=none`、レポートは contact@） |
+| ドメインの認証 | SPF（`include:spf.protection.outlook.com -all`）・DKIM（selector1/2 の CNAME）・DMARC（`p=quarantine`。2026-12-10 に `p=none` から上げた。レポートは contact@） |
 | 受信 | ACS は送信専用。公開の問い合わせ先 `contact@funitclub.org` は、MX をメール転送サービスに向けて運営の受信箱へ転送する |
 
 **大学のアカウント（bukkyo-u.ac.jp）からは送らない。** 大学の Google Workspace は 2 段階認証を
