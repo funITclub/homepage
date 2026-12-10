@@ -678,20 +678,31 @@ az webapp start --name funITclub
 #
 # 公表できる形になったら as を works に変えるだけでよい（URL は変わらない）。
 #
-# ---- WG のリポジトリの main を守る（リポジトリを作るたび） ----
-# WG の main に入ったものは、次のデプロイでそのまま本番に載る。WG のリポジトリは公開にして
+# ---- WG のリポジトリを作る（WG が立ち上がるたび。運営が手元で流す） ----
+# WG の main に入ったものは、次のデプロイでそのまま本番に載る。だから WG のリポジトリは公開にして
 # （2026-12-10〜。無料プランでは非公開のリポジトリにルールセットを掛けられないため）、
-# homepage と同じルールセット「main」を写して掛ける。テンプレートから作っても、ルールセットは引き継がれない。
+# homepage と同じルールセット「main」を掛ける。テンプレートから作っても、ルールセットは引き継がれない。
 #   書けるのは WG のチーム（Write）と運営だけ。公開で増えるのは読む人だけ。
 #   承認は同じ WG のメンバーでも出せる（2 人そろえば main に入る）ことは承知のうえ。
 #
-#   id=$(gh api repos/funITclub/homepage/rulesets --jq '.[]|select(.name=="main").id')
-#   gh api repos/funITclub/homepage/rulesets/$id \
-#     --jq '{name,target,enforcement,conditions,bypass_actors,rules:[.rules[]|if .parameters==null then {type} else {type,parameters} end]}' \
-#     > ruleset.json
-#   gh api -X POST repos/funITclub/wg-<名前>/rulesets --input ruleset.json
+# 次の1回で、作る・公開・ルールセット・チームの Write・確認までが済む（wgjoin/management/commands/wgjoin_create_repo.py）。
+# 何度流しても壊れない。ルールが外されていたら、流し直せば homepage と同じに戻る。
 #
-# 確認（homepage と同じ4つが出ればよい：deletion・non_fast_forward・pull_request・required_status_checks）
+#   GH_TOKEN=$(gh auth token --user <org の管理者のアカウント>) \
+#     python manage.py wgjoin_create_repo countdown --description "カウントダウンを作る WG"
+#
+#   1. wg-template から公開のリポジトリ funITclub/wg-countdown を作る
+#   2. homepage のルールセット「main」を写して掛ける
+#   3. チーム wg-countdown を作り（Visible。流した人が maintainer で入る）、リポジトリに Write を付ける
+#   4. 公開・main のルール4つ（deletion・non_fast_forward・pull_request・required_status_checks）・
+#      チームの Write が効いているかを確かめる
+#
+# ※ 自動では動かさない（2026-12-10 に決めた）。テンプレートのワークフローやサーバーで動かすと、
+#   ルールを外せる強い鍵をどこかに置くことになり、WG のメンバーやサーバーの乗っ取りで外されうるため。
+#   鍵は流す運営の手元の gh だけにある。
+# ※ すでに非公開のリポジトリがあるときは止まる。履歴に秘密情報が無いのを確かめてから --make-public を付ける。
+#
+# 確認だけしたいとき（homepage と同じ4つが出ればよい）
 #   gh api repos/funITclub/wg-<名前>/rules/branches/main --jq '[.[].type]'
 #
 # ---- 使う GitHub App（初回のみ） ----

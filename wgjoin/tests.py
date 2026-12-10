@@ -576,3 +576,170 @@ class CountTests(SimpleTestCase):
                 mock.patch.object(google, 'call', return_value=(403, {})):
             with self.assertRaises(ServiceError):
                 google.count_club_students('987')
+
+
+class FakeGitHub:
+    """wgjoin_create_repo のテスト用。gh api の代わりに、org の状態を手元で持つ。"""
+
+    HOMEPAGE_RULESET = {
+        'id': 1, 'name': 'main', 'target': 'branch', 'enforcement': 'active',
+        'conditions': {'ref_name': {'include': ['~DEFAULT_BRANCH'], 'exclude': []}},
+        'bypass_actors': [{'actor_id': 5, 'actor_type': 'RepositoryRole', 'bypass_mode': 'pull_request'}],
+        'rules': [{'type': 'deletion'}, {'type': 'non_fast_forward'},
+                  {'type': 'pull_request', 'parameters': {'required_approving_review_count': 1}},
+                  {'type': 'required_status_checks',
+                   'parameters': {'required_status_checks': [{'context': 'test'}]}}],
+        'created_at': '2026-10-23', '_links': {},
+    }
+
+    def __init__(self, role='admin'):
+        self.role = role
+        self.repos = {'homepage': {'private': False}, 'wg-template': {'private': False}}
+        self.rulesets = {'homepage': [dict(self.HOMEPAGE_RULESET)]}
+        self.teams = {}
+        self.team_repos = {}
+        self.calls = []
+        self.branch_after = 0  # main ができるまでに返す 404 の回数
+
+    def __call__(self, method, path, data=None):
+        from wgjoin.management.commands.wgjoin_create_repo import GhError
+        self.calls.append((method, path, data))
+        parts = path.split('/')
+        if path.startswith('user/memberships/orgs/'):
+            if self.role is None:
+                raise GhError(404, 'Not Found')
+            return {'role': self.role, 'state': 'active'}
+        if path == 'repos/funITclub/wg-template/generate':
+            self.repos[data['name']] = {'private': data['private']}
+            self.rulesets[data['name']] = []
+            return {}
+        if parts[0] == 'repos' and len(parts) == 3:
+            repo = parts[2]
+            if repo not in self.repos:
+                raise GhError(404, 'Not Found')
+            if method == 'PATCH':
+                self.repos[repo]['private'] = data['visibility'] != 'public'
+            return dict(self.repos[repo])
+        if path.endswith('/branches/main') and '/rules/' not in path:
+            if self.branch_after:
+                self.branch_after -= 1
+                raise GhError(404, 'Branch not found')
+            return {'name': 'main'}
+        if path.endswith('/rulesets') and method == 'GET':
+            return [{'id': r['id'], 'name': r['name']} for r in self.rulesets.get(parts[2], [])]
+        if path.endswith('/rulesets') and method == 'POST':
+            self.rulesets[parts[2]].append({**data, 'id': 100 + len(self.calls)})
+            return {}
+        if '/rulesets/' in path:
+            repo, ruleset_id = parts[2], int(parts[4])
+            found = next(r for r in self.rulesets[repo] if r['id'] == ruleset_id)
+            if method == 'PUT':
+                found.clear()
+                found.update({**data, 'id': ruleset_id})
+            return dict(found)
+        if '/rules/branches/main' in path:
+            return [{'type': rule['type']} for r in self.rulesets.get(parts[2], []) for rule in r['rules']]
+        if path.startswith('orgs/funITclub/teams/') and '/repos/' in path:
+            self.team_repos[(parts[3], parts[6])] = data['permission']
+            return None
+        if path.startswith('orgs/funITclub/teams/'):
+            if parts[3] not in self.teams:
+                raise GhError(404, 'Not Found')
+            return self.teams[parts[3]]
+        if path == 'orgs/funITclub/teams':
+            self.teams[data['name']] = data
+            return {}
+        if path.endswith('/teams'):
+            return [{'slug': team, 'permission': permission}
+                    for (team, repo), permission in self.team_repos.items() if repo == parts[2]]
+        raise AssertionError(f'想定していない呼び出し: {method} {path}')
+
+
+@override_settings(GITHUB_ORG='funITclub')
+class CreateWgRepoTests(TestCase):
+    """WG のリポジトリを、公開・homepage と同じルール・チームの Write まで1回で作る。"""
+
+    def run_command(self, fake, *args):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        from wgjoin.management.commands import wgjoin_create_repo as module
+        out = StringIO()
+        with mock.patch.object(module.Command, 'api', staticmethod(fake)), \
+                mock.patch.object(module.Command, 'sleep', staticmethod(lambda seconds: None)):
+            call_command('wgjoin_create_repo', *args, stdout=out)
+        return out.getvalue()
+
+    def test_creates_public_repo_with_homepage_ruleset_and_team(self):
+        fake = FakeGitHub()
+        fake.branch_after = 2  # テンプレートの写しが終わるのを待つ
+        out = self.run_command(fake, 'countdown', '--description', 'カウントダウンを作る WG')
+
+        self.assertEqual(fake.repos['wg-countdown'], {'private': False})
+        ruleset, = fake.rulesets['wg-countdown']
+        expected = {k: v for k, v in FakeGitHub.HOMEPAGE_RULESET.items() if k not in ('id', 'created_at', '_links')}
+        self.assertEqual({k: v for k, v in ruleset.items() if k != 'id'}, expected)
+        self.assertEqual(fake.teams['wg-countdown']['privacy'], 'closed')
+        self.assertEqual(fake.team_repos[('wg-countdown', 'wg-countdown')], 'push')
+        generate = next(data for method, path, data in fake.calls if path.endswith('/generate'))
+        self.assertEqual(generate['description'], 'カウントダウンを作る WG')
+        self.assertIn('確かめました', out)
+        self.assertIn('「GitHub のチーム」に wg-countdown を入れる', out)
+
+    def test_running_again_changes_nothing_and_keeps_one_ruleset(self):
+        fake = FakeGitHub()
+        self.run_command(fake, 'wg-countdown')
+        out = self.run_command(fake, 'wg-countdown')
+        self.assertEqual(len(fake.rulesets['wg-countdown']), 1)
+        self.assertEqual(sum(1 for _, path, _ in fake.calls if path.endswith('/generate')), 1)
+        self.assertIn('リポジトリはもうあります', out)
+        self.assertIn('チームはもうあります', out)
+
+    def test_a_weakened_ruleset_is_put_back(self):
+        fake = FakeGitHub()
+        self.run_command(fake, 'countdown')
+        fake.rulesets['wg-countdown'][0]['rules'] = [{'type': 'deletion'}]
+        self.run_command(fake, 'countdown')
+        self.assertEqual({r['type'] for r in fake.rulesets['wg-countdown'][0]['rules']},
+                         {'deletion', 'non_fast_forward', 'pull_request', 'required_status_checks'})
+
+    def test_existing_private_repo_needs_make_public(self):
+        from django.core.management.base import CommandError
+        fake = FakeGitHub()
+        fake.repos['wg-secret'] = {'private': True}
+        fake.rulesets['wg-secret'] = []
+        with self.assertRaisesMessage(CommandError, '--make-public'):
+            self.run_command(fake, 'secret')
+        self.assertTrue(fake.repos['wg-secret']['private'])
+        self.assertFalse(any(method == 'PATCH' for method, _, _ in fake.calls))
+
+        self.run_command(fake, 'secret', '--make-public')
+        self.assertFalse(fake.repos['wg-secret']['private'])
+
+    def test_needs_an_org_admin(self):
+        from django.core.management.base import CommandError
+        for role in ('member', None):
+            fake = FakeGitHub(role=role)
+            with self.assertRaisesMessage(CommandError, '管理者のアカウントで流してください'):
+                self.run_command(fake, 'countdown')
+            self.assertNotIn('wg-countdown', fake.repos)
+
+    def test_rejects_bad_names(self):
+        from django.core.management.base import CommandError
+        for name in ('Count_Down', 'wg-', 'カウント'):
+            with self.assertRaises(CommandError):
+                self.run_command(FakeGitHub(), name)
+
+    def test_stops_when_the_rules_do_not_take_effect(self):
+        from django.core.management.base import CommandError
+        fake = FakeGitHub()
+        original = fake.__call__
+
+        def no_rules(method, path, data=None):
+            if '/rules/branches/main' in path:
+                return [{'type': 'deletion'}]
+            return original(method, path, data)
+
+        with self.assertRaisesMessage(CommandError, 'main に効いていないルールがある'):
+            self.run_command(no_rules, 'countdown')
