@@ -11,7 +11,7 @@
         </li>
         <li>
             <strong>作る <span class="gd-tag">一度だけ</span></strong>
-            <span>テンプレートからリポジトリを作る（非公開）</span>
+            <span>テンプレートからリポジトリを作り、main を守るルールを掛ける</span>
         </li>
         <li>
             <strong>チーム <span class="gd-tag">一度だけ</span></strong>
@@ -92,8 +92,8 @@
                 <span>英小文字とハイフン（例 <code>wg-countdown</code>）</span>
             </li>
             <li>
-                <strong>Private を選んで作る</strong>
-                <span>WG のチームの人だけが見られる</span>
+                <strong>Public を選んで作る</strong>
+                <span>誰でも読めるが、書けるのは WG のチームと運営だけ</span>
             </li>
         </ol>
         <figure class="gd-screen">
@@ -102,7 +102,7 @@
                 <dt>Owner *</dt><dd>funITclub ▾</dd>
                 <dt>Repository name *</dt><dd>wg-countdown</dd>
                 <dt>Description</dt><dd>カウントダウンのアプリを作る WG</dd>
-                <dt>公開範囲</dt><dd>○ Public　◉ <strong>Private</strong></dd>
+                <dt>公開範囲</dt><dd>◉ <strong>Public</strong>　○ Private</dd>
             </dl>
             <p class="gd-screen-btn">Create repository</p>
         </figure>
@@ -111,7 +111,16 @@
 
 <section class="gd-sec" id="protect">
     <p class="gd-label">// 01　補足　main の守り方</p>
-    <h2>main はテンプレートの仕組みで守る</h2>
+    <h2>main は GitHub のルールとテンプレートの仕組みで守る</h2>
+    <div class="notice">
+        <p class="notice-title">運営の作業：ルールセットを掛ける</p>
+        <p>
+            WG の main に入ったものは、次のデプロイでそのまま本番に載る。リポジトリを作ったら、homepage と同じ
+            ルールセット「main」（PR・承認 1 件・テスト必須、直接 push・削除の禁止）を写して掛ける。
+            テンプレートから作っても引き継がれないので、毎回掛ける（コマンドは deploy.txt の「WG のアプリを載せる」）。
+            無料プランでも、公開のリポジトリなら掛けられる。
+        </p>
+    </div>
     <div class="gd-grid gd-grid-2">
         <div class="card gd-card">
             <h3>VS Code の設定</h3>
@@ -124,15 +133,7 @@
             <p class="gd-when"><code>.githooks/pre-push</code></p>
         </div>
     </div>
-    <div class="notice">
-        <p class="notice-title">運営の作業はない</p>
-        <p>
-            どちらも wg-template に入っているので、テンプレートから作れば最初から効いている。
-            GitHub の側で強制するルール（Rulesets）は、無料プランでは非公開のリポジトリに掛けられない。
-            有料の Team プラン（教育機関向けの無料アップグレードもある）にしたら足す（手順は wg-template の README）。
-        </p>
-    </div>
-    <p class="gd-note">どちらも外そうと思えば外せる。「うっかり main に入れる」を防ぐためのもの。PR・レビュー・テストはそのまま使える。</p>
+    <p class="gd-note">VS Code の設定と Git のフックは wg-template に入っているので、テンプレートから作れば最初から効いている。どちらも手元の仕組みで外そうと思えば外せる。最後に止めるのは GitHub のルールセット。</p>
 </section>
 
 <section class="gd-sec" id="team">
@@ -279,7 +280,7 @@
     <p class="gd-label">// 01　公開</p>
     <h2>アプリは homepage の中で動かす</h2>
     <ol class="gd-flow">
-        <li><strong>GitHub</strong><span><code>wg-&lt;名前&gt;</code><br>WG のリポジトリ（非公開）</span></li>
+        <li><strong>GitHub</strong><span><code>wg-&lt;名前&gt;</code><br>WG のリポジトリ（公開。書けるのはチームだけ）</span></li>
         <li><strong>GitHub Actions</strong><span>main への push で起動</span></li>
         <li><strong>homepage</strong><span>取り込んで zip を作る</span></li>
         <li><strong>Azure</strong><span>App Service: funITclub<br><code>wg/&lt;名前&gt;/</code></span></li>
