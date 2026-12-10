@@ -708,3 +708,110 @@ class OwnAutomationTests(TestCase):
     def test_the_name_does_not_hide_probes(self):
         self.client.get('/.env', headers={'User-Agent': 'funitclub-actions/deploy-check'})
         self.assertEqual(self.kinds(), [('probe', '/.env')])
+
+
+@override_settings(SUSPICIOUS_BLOCK_RULES=[(50, 600)], SUSPICIOUS_PROBE_BLOCK_RULES=[(3, 600), (5, 86400)])
+class ProbeBlockTests(TestCase):
+    """攻撃用のパス探しだけは、少ない件数で遮断する。"""
+
+    def setUp(self):
+        from django.core.cache import cache
+
+        from config.middleware import BlockedIpMiddleware
+        cache.clear()
+        BlockedIpMiddleware.forget_cache()
+        self.client.defaults['REMOTE_ADDR'] = '20.30.40.70'
+
+    def blocked(self):
+        from home.models import BlockedIp
+        return list(BlockedIp.objects.active().values_list('ip', 'reason'))
+
+    def test_probes_are_blocked_sooner_than_the_others(self):
+        for _ in range(3):
+            self.client.get('/', headers={'User-Agent': 'python-requests/2.32.3'})
+        self.client.get('/wp-login.php')
+        self.client.get('/.env')
+        self.assertEqual(self.blocked(), [])  # スキャナー3件＋パス探し2件では、まだ
+        self.client.get('/xmlrpc.php')
+        (ip, reason), = self.blocked()
+        self.assertEqual(ip, '20.30.40.70')
+        self.assertIn('パス探し 10分に3件', reason)
+
+    def test_daily_probe_rule(self):
+        from datetime import timedelta as td
+
+        from . import suspicious
+        from .models import SuspiciousAccess
+        now = timezone.now()
+        for hours in (9, 7, 5, 3, 0):
+            SuspiciousAccess.objects.create(created_at=now - td(hours=hours), kind='probe', ip='20.30.40.71')
+        self.assertTrue(suspicious.block_if_persistent('20.30.40.71'))
+
+
+class ResponseRecordTests(TestCase):
+    """不審なアクセスへ返した応答（状態コード・バイト数）を残す。"""
+
+    def setUp(self):
+        from django.core.cache import cache
+
+        from config.middleware import BlockedIpMiddleware
+        cache.clear()
+        BlockedIpMiddleware.forget_cache()
+
+    def rows(self):
+        from .models import SuspiciousAccess
+        return list(SuspiciousAccess.objects.order_by('created_at').values_list('kind', 'status', 'size'))
+
+    def test_probe_and_scanner_keep_the_response(self):
+        not_found = self.client.get('/wp-login.php')
+        page = self.client.get('/', headers={'User-Agent': 'python-requests/2.32.3'})
+        self.assertEqual(self.rows(), [('probe', 404, len(not_found.content)),
+                                       ('scanner', 200, len(page.content))])
+
+    def test_blocked_ip_keeps_403(self):
+        from home.models import BlockedIp
+        BlockedIp.objects.create(ip='127.0.0.1', reason='手動')
+        response = self.client.get('/news/')
+        self.assertEqual(self.rows(), [('blocked', 403, len(response.content))])
+
+    def test_fake_browser_keeps_200_and_the_size(self):
+        from datetime import timedelta as td
+
+        from . import suspicious
+        response = self.client.get('/news/', headers={'User-Agent': PageViewCountingTests.BROWSER})
+        suspicious.sweep_pending(timezone.now() + td(minutes=31))
+        self.assertEqual(self.rows(), [('fake_browser', 200, len(response.content))])
+
+    def test_answering_a_probe_with_2xx_is_reported(self):
+        """攻撃用のパスに中身を返したら、攻撃が通ったかもしれないので運営に知らせる。"""
+        from django.core import mail
+        from django.http import HttpResponse
+        from django.test import RequestFactory
+
+        from . import suspicious
+        request = RequestFactory().get('/backup.sql', REMOTE_ADDR='20.30.40.80',
+                                       HTTP_USER_AGENT='zgrab/0.x')
+        suspicious.check_request(request, HttpResponse(b'CREATE TABLE ...'))
+        notice, = mail.outbox
+        self.assertIn('攻撃用のパスに 200 を返しました: /backup.sql', notice.subject)
+        self.assertIn('16 バイト', notice.body)
+        self.assertIn('20.30.40.80', notice.body)
+
+        # 404・302 などは知らせない
+        suspicious.check_request(RequestFactory().get('/.env', REMOTE_ADDR='20.30.40.80'),
+                                 HttpResponse(status=404))
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_console_shows_the_response_and_answered_probes(self):
+        from .models import SuspiciousAccess
+        SuspiciousAccess.objects.create(created_at=timezone.now(), kind='probe', ip='20.30.40.81',
+                                        path='/.git/config', status=200, size=321)
+        SuspiciousAccess.objects.create(created_at=timezone.now(), kind='probe', ip='20.30.40.82',
+                                        path='/.env', status=404, size=10)
+        self.client.force_login(User.objects.create_user('funitclub', password='x'))
+        response = self.client.get(reverse('console:suspicious'))
+        self.assertEqual(response.context['answered_count'], 1)
+        self.assertContains(response, '<strong>200</strong>（321 B）', html=False)
+        self.assertContains(response, '404（10 B）')
+        response = self.client.get(reverse('console:suspicious'), {'answered': '1'})
+        self.assertEqual([r.path for r in response.context['page'].object_list], ['/.git/config'])

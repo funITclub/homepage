@@ -242,7 +242,8 @@ python manage.py createsuperuser --settings=config.settings_dev
   （`console.DailyVisitors`）。数えたことは Cookie `fic_visited`（中身はその日の日付だけ、その日の終わりまで）で覚える。
 - 不審なアクセス（`/console/suspicious/`）… 攻撃用のパス探し（`/wp-login.php`・`/.env` など）・人のふりをしたロボット
   （ブラウザを名乗ってページを取ったのに、30 分たっても知らせが来なかったもの）・名乗っているスキャナー（検索エンジンは除く）・
-  遮断中の IP・参加フォームの連続送信を、IP・User-Agent・パス・日時つきで残す（`console.SuspiciousAccess`、`console.suspicious`）。
+  遮断中の IP・参加フォームの連続送信を、IP・User-Agent・パス・日時と、こちらが返した応答（状態コード・バイト数）つきで残す
+  （`console.SuspiciousAccess`、`console.suspicious`。参加フォームの連続送信は応答を作る前に残すので、応答の欄は空）。
   **「個人情報を持たない」方針の例外**として運営が決めたもので、人のアクセスは残さず、30 日より古いものは毎日の点検で消す。
   知らせ待ちのページは `console.PendingView` に数十分だけ置き、知らせが来たら消す。回数に上限はなく、すべて残す（一覧は 200 件ずつページを分けて全部見られる）。
   知らせ待ちの件数は一覧の上に「判定待ち」として出す。攻撃用のパス・スキャナーは `console.middleware.SuspiciousAccessMiddleware`
@@ -251,7 +252,12 @@ python manage.py createsuperuser --settings=config.settings_dev
   `funitclub-actions/` を名乗る curl（ワークフローで `-A` を付ける）。名乗っていても攻撃用のパスは残す。
 - 攻撃用のパス探し・人のふりをしたロボット・スキャナーが同じ IP から続くと（`SUSPICIOUS_BLOCK_RULES`。10 分で 20 件、
   または 1 日で 100 件）、自動で遮断する（`home.BlockedIp`。期間・解除・`IP_BLOCK_EXEMPT` は参加フォームの遮断と同じ）。
+  攻撃用のパス探しだけは、人違いがまず無いので厳しく数える（`SUSPICIOUS_PROBE_BLOCK_RULES`。10 分で 5 件、または 1 日で 10 件）。
   手作業は要らないので事務局にメールは送らない。Azure の内側（169.254.x など）・プライベート・手元の IP は遮断しない。
+- 攻撃が通ったかもしれないときは、確かめる手作業が要るので運営にメールで知らせる（[docs/design.md](docs/design.md) の 1-2）。
+  攻撃用のパスに 2xx（中身）を返した（一覧の上にも件数を出し、「それだけを出す」で絞れる）・ログイン失敗が続いた IP や
+  不審なアクセスを残した IP からログインに成功した・アカウントが作られた／パスワードや権限が変わった（`ACCOUNT_CHANGE_NOTIFY`。本番だけ）。
+  サーバーの中のファイルや DB を直接書き換えられたことは、サイトの中からは分からない（Azure Monitor は見送り）。
 - 会員数（`/console/members/`）… クラブの Classroom のクラスの会員（生徒と先生。WG への参加の確認と同じく先生も会員に数える）・招待中の人数と、Chat スペースを登録した WG ごとの
   スペースの人数。名簿は持たないので、そのつど Google に人数だけを聞く（`console.members`・`wgjoin.google.count_*`。
   `fields` で ID と種類だけを受け取り、名前・アドレスは受け取らない）。結果の数は 10 分キャッシュする。
@@ -453,6 +459,7 @@ Azure App Service（`funITclub`）のアプリケーション設定。hirahira-r
 | `GITHUB_ORG` | 未設定（既定） | 任意。既定は `funITclub` |
 | `COUNTDOWN_NOTIFY_TOKEN` | 設定済み | countdown の毎日0時の送信の合言葉。GitHub の環境 production のシークレットと同じ値（[deploy.txt](deploy.txt) の「カウントダウンのメール通知」） |
 | `IP_BLOCK_ENABLED` / `IP_BLOCK_EXEMPT` | 未設定 | 任意。IP遮断の停止・除外（ロックアウトからの復旧用。済んだら消す） |
+| `SECURE_HSTS_SECONDS` | 未設定（既定 1 年） | 任意。HSTS の期間（秒）。困ったときに短くする（`0` で覚えたものを消させる）。済んだら消す |
 | `DEBUG` | 未設定 | 任意。`True` のときだけ本番でも DEBUG が有効になる。切り分け用で、常設しないこと |
 | `FE_SOURCE_DB` | 未設定 | 任意。`fe_pull_learner` の `--source-db` を省くときの hirahira_room の DB 名。SSH で流すときにその場で渡してもよい |
 
@@ -506,5 +513,10 @@ WG のリポジトリは完成後も非公開のまま。WG のアプリを App 
 
 ### セキュリティの設定
 
-`manage.py check --deploy` は `SECURE_HSTS_SECONDS` と `SECURE_SSL_REDIRECT` の未設定を
-警告する（着手前からの状態）。ログイン機能が入ったので、いずれ対応しておきたい。
+http は二重に https へ寄せる。Azure の入口（App Service の「HTTPS のみ」。オン）と、Django（`SECURE_SSL_REDIRECT`）。
+HSTS は 1 年で出す（`config/settings.py`）。サブドメイン（includeSubDomains）と preload の印は付けない。
+
+- ブラウザの preload リスト（hstspreload.org）には**申し込まない**（2026-12-10 に決めた）。印を付けると、持ち主でなくても
+  誰でも申し込めてしまうので、印ごと付けていない。初めて来る人の最初の 1 回だけは http が出うる（Azure と Django が https へ寄せる）。
+- ブラウザが覚えたものは、こちらからは取り消せない。困ったら App Service の設定 `SECURE_HSTS_SECONDS` で短くする（`0` で消させる。
+  ただし https で来てもらえた人にしか届かない）。

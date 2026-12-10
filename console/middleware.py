@@ -112,7 +112,7 @@ class PageViewMiddleware:
         if response.has_header('Content-Length'):
             response['Content-Length'] = str(len(response.content))
         # 知らせが来なければ「人のふりをしたロボット」として残す（console.suspicious）
-        suspicious.wait_for_beacon(request, nonce)
+        suspicious.wait_for_beacon(request, nonce, response)
 
     def title_of(self, response):
         """HTML の <title>。コンソールでページ名にする。取れなければ空。"""

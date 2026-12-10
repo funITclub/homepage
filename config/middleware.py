@@ -72,12 +72,13 @@ class BlockedIpMiddleware:
             blocked = self.blocked_ips()
             if ip in blocked:
                 logger.warning('遮断中の IP からのアクセスを拒否しました: IP=%s', ip)
-                suspicious.record(request, SuspiciousAccess.BLOCKED, ip=ip)
                 # 遮断中は静的ファイルも返さないので、CSS を埋め込んだ1枚で返す
-                return HttpResponseForbidden(render_to_string('home/blocked.html', {
+                response = HttpResponseForbidden(render_to_string('home/blocked.html', {
                     'contact': public_contact_email(),
                     'expires_at': blocked[ip],
                 }))
+                suspicious.record(request, SuspiciousAccess.BLOCKED, ip=ip, response=response)
+                return response
         return self.get_response(request)
 
     @classmethod

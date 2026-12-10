@@ -15,8 +15,18 @@
             {{ keep_days }} 日より古いものは自動で消えます。今日は <strong>{{ today_total }}</strong> 件です。
             「人のふりをしたロボット」は、ページを取ってから 30 分たっても知らせ（JavaScript）が来なかったものです。
             JavaScript を切っている人や、裏のタブで開いたまま見なかった人も入ることがあります。<br>
-            攻撃用のパス探し・人のふり・スキャナーが同じ IP から続く（10 分で 20 件、または 1 日で 100 件）と、自動で遮断します（メールは送りません）。
+            攻撃用のパス探し・人のふり・スキャナーが同じ IP から続く（10 分で 20 件、または 1 日で 100 件。攻撃用のパス探しだけなら 10 分で 5 件、または 1 日で 10 件）と、自動で遮断します（メールは送りません）。
             期間は 24 時間 → 7 日 → 恒久で、解除は admin（遮断した IP）からできます。
+        </p>
+
+        <p class="editor-note">
+            {% if answered_count %}
+            <strong>攻撃用のパスに 2xx（中身）を返したもの：{{ answered_count }} 件。</strong>
+            見せてはいけないものが見えた可能性があります（運営にメールでも知らせています）。
+            <a href="?answered=1">それだけを出す</a>
+            {% else %}
+            攻撃用のパスに 2xx（中身）を返したものはありません（返したら運営にメールで知らせます）。
+            {% endif %}
         </p>
 
         <p class="editor-note">
@@ -32,6 +42,9 @@
             <a href="?kind={{ k.key }}" {% if kind == k.key %}class="is-active"{% endif %}>{{ k.label }}（今日 {{ k.today }}）</a>
             {% endfor %}
         </nav>
+        {% if answered %}
+        <p class="editor-note">攻撃用のパスに 2xx を返したものだけを出しています。<a href="?">絞り込みをやめる</a></p>
+        {% endif %}
         {% if ip %}
         <p class="editor-note">IP {{ ip }} だけを出しています。<a href="?{% if kind %}kind={{ kind }}{% endif %}">絞り込みをやめる</a></p>
         {% endif %}
@@ -47,6 +60,7 @@
                             <th>種類</th>
                             <th>IP</th>
                             <th>パス</th>
+                            <th>返した応答</th>
                             <th>User-Agent</th>
                         </tr>
                     </thead>
@@ -57,6 +71,7 @@
                             <td>{{ row.get_kind_display }}</td>
                             <td class="editor-date">{% if row.ip %}<a href="?ip={{ row.ip|urlencode }}{% if kind %}&amp;kind={{ kind }}{% endif %}">{{ row.ip }}</a>{% else %}—{% endif %}</td>
                             <td class="editor-date sa-wrap">{{ row.method }} {{ row.path }}</td>
+                            <td class="editor-date">{% if row.status %}{% if row.answered %}<strong>{{ row.status }}</strong>{% else %}{{ row.status }}{% endif %}{% if row.size is not None %}（{{ row.size }} B）{% endif %}{% else %}—{% endif %}</td>
                             <td class="sa-wrap sa-agent">{{ row.user_agent|default:"（なし）" }}</td>
                         </tr>
                         {% endfor %}
@@ -69,8 +84,8 @@
         </div>
         {% if page.paginator.num_pages > 1 %}
         <nav class="pv-filter sa-pages" aria-label="ページ">
-            {% if page.has_previous %}<a href="?{% if kind %}kind={{ kind }}&amp;{% endif %}{% if ip %}ip={{ ip|urlencode }}&amp;{% endif %}page={{ page.previous_page_number }}">← 新しい {{ page.paginator.per_page }} 件</a>{% endif %}
-            {% if page.has_next %}<a href="?{% if kind %}kind={{ kind }}&amp;{% endif %}{% if ip %}ip={{ ip|urlencode }}&amp;{% endif %}page={{ page.next_page_number }}">古い {{ page.paginator.per_page }} 件 →</a>{% endif %}
+            {% if page.has_previous %}<a href="?{% if kind %}kind={{ kind }}&amp;{% endif %}{% if ip %}ip={{ ip|urlencode }}&amp;{% endif %}{% if answered %}answered=1&amp;{% endif %}page={{ page.previous_page_number }}">← 新しい {{ page.paginator.per_page }} 件</a>{% endif %}
+            {% if page.has_next %}<a href="?{% if kind %}kind={{ kind }}&amp;{% endif %}{% if ip %}ip={{ ip|urlencode }}&amp;{% endif %}{% if answered %}answered=1&amp;{% endif %}page={{ page.next_page_number }}">古い {{ page.paginator.per_page }} 件 →</a>{% endif %}
         </nav>
         {% endif %}
 
