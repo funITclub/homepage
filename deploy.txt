@@ -285,7 +285,7 @@ python manage.py createsuperuser
 #   追加した DNS レコード（funitclub.org ゾーン）
 #     TXT   @                                        ms-domain-verification=37abf404-...
 #     TXT   @                                        v=spf1 include:spf.protection.outlook.com -all
-#     TXT   _dmarc                                   v=DMARC1; p=none; rua=mailto:contact@funitclub.org
+#     TXT   _dmarc                                   v=DMARC1; p=quarantine; rua=mailto:contact@funitclub.org
 #     CNAME selector1-azurecomm-prod-net._domainkey  selector1-azurecomm-prod-net._domainkey.azurecomm.net
 #     CNAME selector2-azurecomm-prod-net._domainkey  selector2-azurecomm-prod-net._domainkey.azurecomm.net
 #
@@ -303,8 +303,14 @@ python manage.py createsuperuser
 #     az rest --method get --url "https://management.azure.com/subscriptions/$(az account show --query id -o tsv)\
 # /resourceGroups/hirahira/providers/Microsoft.Web/sites/funITclub/config/configreferences/appsettings?api-version=2022-03-01"
 #
-#   DMARC は現在 p=none（監視のみ）。しばらくレポートを見て問題なければ
-#   p=quarantine → p=reject と段階的に強めると、funitclub.org を騙るメールを弾ける。
+#   DMARC は p=quarantine（2026-12-10 に p=none から上げた）。funitclub.org を騙るメールは、
+#   受け取った側で迷惑メールに入る。大学のアカウントは2段階認証が使えないので、クラブを名乗る
+#   フィッシングを止めるため。正規のメールは ACS だけで、DKIM（selector1/2）で DMARC を通る。
+#   funitclub.org から送る経路を足すとき（別の送信サービスなど）は、SPF と DKIM を先に整えること。
+#   整えないと、その経路のメールが迷惑メールに入る。
+#   問題が無ければ、いずれ p=reject（受け取らない）に上げる。
+#     az network dns record-set txt update -g hirahira -z funitclub.org -n _dmarc \
+#       --set 'TXTRecords[0].value[0]=v=DMARC1; p=reject; rua=mailto:contact@funitclub.org'
 #   ※ ACS の DMARC 検証（initiate-verification --verification-type DMARC）はサービス側が
 #     受け付けない。DNS にレコードがあれば機能するので、検証状態 NotStarted のままでよい。
 #
