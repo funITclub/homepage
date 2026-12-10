@@ -57,6 +57,9 @@ Azure Communication Services（funitclub-comm）── リンク済みドメイ�
 | Chat スペースに追加できなかった | 運営 | — | `wgjoin/mail.py` `send_chat_failed` | Chat への追加に失敗したときだけ。アドレスはこのメールにだけ載せる |
 | IP を遮断した | 運営 | — | `home/notifications.py` | 遮断のたび（1 時間に 5 通まで） |
 | ログインの失敗が続いた | 運営 | — | `edit/signals.py` | 同じ IP で 10 分に 5 回を超えたとき 1 回（`LOGIN_FAILURE_RULE`）。**IP は遮断しない**（正規の運営が打ち間違えて締め出されると、復旧の手段を失うため。判断は人に任せる） |
+| 気になる IP からログインに成功した | 運営 | — | `edit/signals.py` | 失敗が `LOGIN_FAILURE_RULE` に達した IP か、不審なアクセス（パス探し・人のふり・スキャナー）を残した IP からログインできたとき。総当たりが当たった・乗っ取られたかもしれない |
+| アカウントが変わった | 運営 | — | `edit/signals.py` | 本番だけ（`ACCOUNT_CHANGE_NOTIFY`）。アカウントが作られた・パスワード・superuser・is_staff・有効／無効・ユーザー名が変わったとき。ログインのたびの last_login とハッシュの掛け直しは数えない |
+| 攻撃用のパスに 2xx を返した | 運営 | — | `console/suspicious.py` | `/.env` などに中身を返したとき（見えてはいけないものが見えたかもしれない）。1 時間に 10 通まで |
 | エラー（500・ERROR のログ） | 運営 | — | `edit/log_handlers.py` | 本番だけ。1 時間に 10 通まで |
 | SMTP のシークレットの期限 | 運営 | — | `edit/checks.py` | 30・14・7・1 日前と失効後に 1 回ずつ |
 | countdown の確認・解除・毎日の通知 | 登録したアドレス | — | `works/countdown/notify.py` | 本人が登録を頼んだとき・毎日 0 時 |

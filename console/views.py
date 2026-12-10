@@ -249,6 +249,10 @@ def suspicious_today():
     return SuspiciousAccess.objects.filter(created_at__gte=start).count()
 
 
+#: 攻撃用のパスに 2xx を返したもの（攻撃が通ったかもしれない。SuspiciousAccess.answered と同じ条件）
+ANSWERED = Q(kind=SuspiciousAccess.PROBE, status__gte=200, status__lt=300)
+
+
 class SuspiciousView(ConsoleMixin, TemplateView):
     """不審なアクセスの一覧（残している 30 日分、新しい順）。種類と IP で絞れる。"""
 
@@ -270,6 +274,9 @@ class SuspiciousView(ConsoleMixin, TemplateView):
         ip = self.request.GET.get('ip', '').strip()
         if ip:
             rows = rows.filter(ip=ip)
+        answered = self.request.GET.get('answered') == '1'
+        if answered:
+            rows = rows.filter(ANSWERED)
         start = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)
         today = dict(SuspiciousAccess.objects.filter(created_at__gte=start)
                      .values('kind').annotate(n=Count('id')).values_list('kind', 'n'))
@@ -281,6 +288,8 @@ class SuspiciousView(ConsoleMixin, TemplateView):
             row['until'] = blocked.get(row['ip'])
         pending = PendingView.objects.order_by('created_at')
         context.update({
+            'answered': answered,
+            'answered_count': SuspiciousAccess.objects.filter(ANSWERED).count(),
             'pending_count': pending.count(),
             'pending_oldest': pending.values_list('created_at', flat=True).first(),
             'pending_minutes': suspicious.PENDING_SECONDS // 60,

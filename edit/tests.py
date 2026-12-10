@@ -287,3 +287,77 @@ class ErrorNotificationTests(TestCase):
 
     def test_admins_setting_is_not_used(self):
         self.assertFalse(getattr(settings, 'ADMINS', []))
+
+
+@override_settings(LOGIN_FAILURE_RULE=(3, 600))
+class LoginSuccessWarningTests(TestCase):
+    """失敗が続いた IP・不審な IP からログインに成功したら知らせる（攻撃が通ったかもしれない）。"""
+
+    def setUp(self):
+        cache.clear()
+        User.objects.create_user('editor', password='funitclub-test-pass')
+        self.url = reverse('edit:login')
+        self.client.defaults['REMOTE_ADDR'] = '20.30.40.90'
+
+    def login(self, password='funitclub-test-pass'):
+        return self.client.post(self.url, {'username': 'editor', 'password': password})
+
+    def test_success_after_repeated_failures(self):
+        for _ in range(3):
+            self.login('wrong-password')
+        self.login()
+        subjects = [m.subject for m in mail.outbox]
+        self.assertEqual(len(subjects), 2)
+        self.assertIn('ログイン失敗が続いています', subjects[0])
+        self.assertIn('気になる IP からログインに成功しました: 20.30.40.90', subjects[1])
+        self.assertIn('失敗が3回', mail.outbox[1].body)
+        self.assertIn('editor', mail.outbox[1].body)
+
+    def test_success_from_an_ip_that_probed(self):
+        from console.models import SuspiciousAccess
+        from django.utils import timezone
+        SuspiciousAccess.objects.create(created_at=timezone.now(), kind='probe', ip='20.30.40.90')
+        self.login()
+        notice, = mail.outbox
+        self.assertIn('不審なアクセス（攻撃用のパス探しなど）が1件', notice.body)
+
+    def test_ordinary_login_is_quiet(self):
+        self.login('wrong-password')
+        self.login()
+        self.assertEqual(len(mail.outbox), 0)
+
+
+@override_settings(ACCOUNT_CHANGE_NOTIFY=True)
+class AccountChangeTests(TestCase):
+    """アカウントが作られた・パスワードや権限が変わったら知らせる。"""
+
+    def test_new_account(self):
+        User.objects.create_user('intruder', password='x-long-password')
+        notice, = mail.outbox
+        self.assertIn('アカウントが変わりました: intruder', notice.subject)
+        self.assertIn('アカウントが作られました', notice.body)
+
+    def test_password_and_superuser(self):
+        user = User.objects.create_user('editor', password='first-password')
+        mail.outbox.clear()
+        user.set_password('second-password')
+        user.is_superuser = True
+        user.save()
+        notice, = mail.outbox
+        self.assertIn('パスワードが変わりました', notice.body)
+        self.assertIn('管理者（superuser）の権限: なし → あり', notice.body)
+
+    def test_login_itself_is_quiet(self):
+        """ログインのたびの last_login の更新や、ハッシュの掛け直しでは知らせない。"""
+        user = User.objects.create_user('editor', password='first-password')
+        mail.outbox.clear()
+        self.client.post(reverse('edit:login'), {'username': 'editor', 'password': 'first-password'})
+        user.save(update_fields=['password'])
+        user.first_name = '名前'
+        user.save()
+        self.assertEqual(len(mail.outbox), 0)
+
+    @override_settings(ACCOUNT_CHANGE_NOTIFY=False)
+    def test_off_outside_production(self):
+        User.objects.create_user('editor', password='first-password')
+        self.assertEqual(len(mail.outbox), 0)

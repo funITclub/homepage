@@ -161,6 +161,9 @@ class SuspiciousAccess(models.Model):
     user_agent = models.CharField('User-Agent', max_length=255, blank=True)
     method = models.CharField('メソッド', max_length=10, blank=True)
     path = models.CharField('パス', max_length=255, blank=True)
+    #: こちらが返した応答。攻撃用のパスに 2xx を返していたら、何かが見えてしまった疑いがある
+    status = models.PositiveSmallIntegerField('返した状態コード', null=True, blank=True)
+    size = models.PositiveIntegerField('返したバイト数', null=True, blank=True)
 
     class Meta:
         db_table = 'funitclub_suspiciousaccess'
@@ -170,6 +173,11 @@ class SuspiciousAccess(models.Model):
 
     def __str__(self):
         return f'{self.created_at:%Y-%m-%d %H:%M} {self.kind} {self.ip} {self.path}'
+
+    @property
+    def answered(self):
+        """攻撃用のパスに 2xx を返した（攻撃が通ったかもしれない）。"""
+        return self.kind == self.PROBE and self.status is not None and 200 <= self.status < 300
 
 
 class PendingView(models.Model):
@@ -184,6 +192,7 @@ class PendingView(models.Model):
     ip = models.GenericIPAddressField('IP アドレス', null=True, blank=True)
     user_agent = models.CharField('User-Agent', max_length=255, blank=True)
     path = models.CharField('パス', max_length=255, blank=True)
+    size = models.PositiveIntegerField('返したバイト数', null=True, blank=True)
 
     class Meta:
         db_table = 'funitclub_pendingview'

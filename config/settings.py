@@ -54,6 +54,25 @@ SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 
+# http で来たら https へ 301 で寄せる（SecurityMiddleware）。判定は上の X-Forwarded-Proto。
+SECURE_SSL_REDIRECT = True
+
+# HSTS。一度 https で開いたブラウザに、以後 http で来させない（途中で http に落とされるのを防ぐ）。
+# 期間は 1 年。ブラウザが覚えたものは、こちらからは取り消せない（https で来てもらって max-age=0 を返すしかない）。
+# 2026-12-10 に確かめた前提：App Service の「HTTPS のみ」はオン、証明書は Azure の管理（自動更新）。
+# 困ったときは App Service の設定 SECURE_HSTS_SECONDS で短くできる（0 で覚えたものを消させる）。
+#
+# ブラウザの preload リスト（hstspreload.org）には申し込まない（2026-12-10 に運営が決めた）。
+# preload の印を付けると、持ち主でなくても誰でも申し込めてしまうので付けない。
+# サブドメイン（includeSubDomains）も付けない。preload のための条件で、付けると http だけのサブドメインが開けなくなる。
+SECURE_HSTS_SECONDS = int(os.getenv('SECURE_HSTS_SECONDS', str(365 * 24 * 60 * 60)))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+SECURE_HSTS_PRELOAD = False
+
+# アカウントが作られた・パスワードが変わった・管理者の権限が付いたら運営に知らせる（edit.signals）。
+# 本番のアカウントは funitclub だけで、増やすのは SSH から手作業のときだけ。知らない変更は乗っ取りを疑う。
+ACCOUNT_CHANGE_NOTIFY = True
+
 # DB。PostgreSQL サーバーは hirahira_room と同じものを使うが、
 # データベースは funITclub 専用のものを分けて用意する（DB_NAME で指定）。
 # hirahira_room の共有DBには触らないので、こちらは自由に migrate してよい。
