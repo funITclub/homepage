@@ -36,3 +36,9 @@ apps:
     take:
       - {app: welfare_activity, url: welfare/activity}   # /welfare/activity/ 活動ページ（資料・チケット）
     as: wg
+
+  # 学習会 WG
+  - repo: funITclub/wg-benkyokai
+    take:
+      - {app: benkyokai_activity, url: benkyokai/activity}   # /benkyokai/activity/ 活動ページ（チケット・テーマ）
+    as: wg
