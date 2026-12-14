@@ -269,10 +269,11 @@ python manage.py createsuperuser --settings=config.settings_dev
   （遮断のすぐ内側）で見るので、ゲートなどが途中で返した応答も取りこぼさない。Azure の SiteWarmup・HealthCheck は人のふりに数えない。
   自分たちの GitHub Actions は不審に数えない。合言葉が通った定期実行（`/fe/tasks/send-mails/`・`/countdown/notify/run/`）と、
   `funitclub-actions/` を名乗る curl（ワークフローで `-A` を付ける）。名乗っていても攻撃用のパスは残す。
-- 攻撃用のパス探し・人のふりをしたロボット・スキャナーが同じ IP から続くと（`SUSPICIOUS_BLOCK_RULES`。10 分で 20 件、
+- 攻撃用のパス探し・スキャナーが同じ IP から続くと（`SUSPICIOUS_BLOCK_RULES`。10 分で 20 件、
   または 1 日で 100 件）、自動で遮断する（`home.BlockedIp`。期間・解除・`IP_BLOCK_EXEMPT` は参加フォームの遮断と同じ）。
   攻撃用のパス探しだけは、人違いがまず無いので厳しく数える（`SUSPICIOUS_PROBE_BLOCK_RULES`。10 分で 5 件、または 1 日で 10 件）。
-  手作業は要らないので事務局にメールは送らない。Azure の内側（169.254.x など）・プライベート・手元の IP は遮断しない。
+  手作業は要らないので事務局にメールは送らない。人のふりをしたロボットは一覧に残すだけで、遮断にもログイン成功の知らせにも数えない
+  （裏のタブで開いて 30 分見なかった人・JavaScript を切っている人も入るので、人違いがありうる）。Azure の内側（169.254.x など）・プライベート・手元の IP は遮断しない。
 - 攻撃が通ったかもしれないときは、確かめる手作業が要るので運営にメールで知らせる（[docs/design.md](docs/design.md) の 1-2）。
   攻撃用のパスに 2xx（中身）を返した（一覧の上にも件数を出し、「それだけを出す」で絞れる）・ログイン失敗が続いた IP や
   不審なアクセスを残した IP からログインに成功した・アカウントが作られた／パスワードや権限が変わった（`ACCOUNT_CHANGE_NOTIFY`。本番だけ）。

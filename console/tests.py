@@ -587,15 +587,19 @@ class AutoBlockTests(TestCase):
         # 遮断が効く（次から 403）
         self.assertEqual(self.client.get('/').status_code, 403)
 
-    def test_fake_browsers_count_too(self):
+    def test_fake_browsers_are_never_blocked(self):
+        """人のふりは一覧に残すだけ。裏のタブで開いて見なかった人も入るので、遮断には数えない。"""
         from datetime import timedelta as td
 
         from . import suspicious
-        for path in ('/', '/news/', '/join/'):
+        from .models import SuspiciousAccess
+        for path in ('/', '/news/', '/join/', '/', '/news/', '/join/'):
             self.client.get(path, headers={'User-Agent': PageViewCountingTests.BROWSER})
-        self.assertEqual(self.blocked(), [])
         suspicious.sweep_pending(timezone.now() + td(minutes=31))
-        self.assertEqual(self.blocked(), ['20.30.40.50'])
+        self.assertEqual(SuspiciousAccess.objects.filter(kind='fake_browser', ip='20.30.40.50').count(), 6)
+        self.assertEqual(self.blocked(), [])
+        self.assertFalse(suspicious.block_if_persistent('20.30.40.50'))
+        self.assertEqual(self.client.get('/').status_code, 200)
 
     def test_slow_but_steady_is_blocked_by_the_daily_rule(self):
         from datetime import timedelta as td
