@@ -201,10 +201,20 @@ class WorkListView(NavMixin, TemplateView):
 
 @method_decorator(login_not_required, name='dispatch')
 class JoinView(NavMixin, TemplateView):
-    """参加する。活動紹介（3枚のカード）・活動方法・参加の案内（おすすめと申し込みボタン）・お問い合わせを持つ。"""
+    """参加する。活動紹介（3枚のカード）・活動方法・参加の案内（おすすめと申し込みボタン）・お問い合わせを持つ。
+
+    申し込みボタンの下に、申し込んだあとに起きること（Classroom の招待・お知らせの Chat）を出す。
+    完了ページ（JoinDoneView）の手順と同じ事実なので、出し分けも同じ設定で決める。
+    """
 
     template_name = 'home/join.html'
     nav = 'join'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['classroom_invite'] = can_invite_to_club()
+        context['club_chat'] = can_add_to_club_chat()
+        return context
 
 
 #: WG 立ち上げガイドの資料。並び順がそのまま番号（00〜04）と前後のリンクになる。
