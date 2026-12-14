@@ -13,7 +13,7 @@ class WgForm(forms.ModelForm):
         model = Wg
         fields = [
             'code', 'name', 'description', 'status',
-            'app_url', 'link_label', 'link_url',
+            'has_app', 'app_url', 'link_label', 'link_url',
             'github_team', 'chat_space',
             'sort_order', 'is_published',
         ]

@@ -661,6 +661,16 @@ class ExternalLinkTests(TestCase):
         self.assertIn(f'card-link" href="{reverse("home:join")}"', wg_html)
         self.assertIn('card-link" href="https://example.com/work"', work_html)
 
+    def test_wg_without_app(self):
+        """Webアプリを作らない WG は「Webアプリを見る」を出さず、追加リンクがカードの行き先になる。"""
+        Wg.objects.create(code='WG-04', name='学習会', description='説明', has_app=False,
+                          link_label='活動ページ', link_url='https://example.com/activity/')
+
+        html = self.client.get(reverse('home:wg_list')).content.decode()
+
+        self.assertNotIn('Webアプリを見る', html)
+        self.assertIn('btn btn-primary card-link" href="https://example.com/activity/"', html)
+
     def test_top_has_no_summary_cards_or_lead(self):
         """TOP のヒーローは見出し・絵・リンクだけ。件数のカード・紹介文・団体名の行は置かない。"""
         html = self.client.get(reverse('home:index')).content.decode()

@@ -43,6 +43,12 @@ class Wg(models.Model):
         help_text='「活動中」だけが TOP の「活動中のWG」件数に入ります。'
                   '「準備中」のカードには参加ボタンだけを出します。',
     )
+    has_app = models.BooleanField(
+        'Webアプリを作る',
+        default=True,
+        help_text='学習会のように Webアプリを作らない WG は外します。'
+                  '外すと「Webアプリを見る」を出さず、追加リンクをカードの行き先にします。',
+    )
     app_url = models.URLField(
         'Webアプリの URL',
         blank=True,
