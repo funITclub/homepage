@@ -17,9 +17,10 @@ from django.contrib.auth.decorators import login_not_required
 from django.core.cache import cache
 from django.core.mail import BadHeaderError
 from django.http import Http404, HttpResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from django.utils.decorators import method_decorator
 from django.views.generic import FormView, TemplateView
 
@@ -33,7 +34,7 @@ from wgjoin.config import is_enabled as wgjoin_enabled
 from wgjoin.http import ServiceError
 
 from . import tea
-from .forms import JoinForm, TeaForm
+from .forms import JoinForm
 from .models import BlockedIp
 from .netutils import client_ip
 from .notifications import send_block_notification
@@ -440,66 +441,74 @@ class JoinDoneView(NavMixin, TemplateView):
         return context
 
 
-@method_decorator(login_not_required, name='dispatch')
-class TeaView(NavMixin, FormView):
-    """お茶会。日時と内容を案内し、「参加する」のポップアップで大学のアドレスを受け取って、
-    Meet のリンクをメールで送る。運営にも参加希望があったことを毎回知らせる（forms.TeaForm）。
+#: 「参加を希望する」を押した回（開始日時の ISO 形式）をセッションに持つキー。
+#: /tea/sent/ はこれがあって、しかも次回と同じ回のときだけ Meet のリンクを出す。
+TEA_SESSION_KEY = 'tea_session'
 
-    参加の申し込み（JoinApplyView）と同じく、アドレスは DB にもログにも残さない。
-    連続送信の数え方と遮断も同じ（detect_and_block_burst_submissions）。
+
+@method_decorator(login_not_required, name='dispatch')
+class TeaView(NavMixin, TemplateView):
+    """お茶会。日時と内容を案内し、「参加する」のポップアップの「参加を希望する」で、
+    その回の参加希望を 1 つ数えて（home.tea.wish_action。運営はコンソールのトップで見る）、
+    /tea/sent/ で次回の Meet のリンクを出す。
+
+    アドレスは受け取らない（2026-12-14 に、メールでリンクを送る形から変えた）。
+    学外の人を止めるのは Meet の側（大学のアカウントで主催し、学内の人だけが入れる設定）。
+    同じブラウザで同じ回に押し直したときは数えない（セッションの TEA_SESSION_KEY）。
+    運営にメールでは知らせない（2026-12-14 に、毎回メールで知らせる形からコンソールで見る形に変えた）。
+    参加の申し込みのような IP の遮断（detect_and_block_burst_submissions）はかけない。構内の回線は
+    IP を共有していて、お茶会の前に学内の何人かが続けて押すと、構内からサイト全体が見られなくなるため。
     次回の Meet のリンク（settings.TEA_MEET_URLS。home.tea.meet_url_for）が未設定のあいだは、
     日時だけを出して受け付けない。
     """
 
     template_name = 'home/tea.html'
-    form_class = TeaForm
-    #: 送信後はこのページに戻さず、完了ページへ送る（JoinDoneView と同じ理由）
-    success_url = reverse_lazy('home:tea_sent')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['schedule'] = tea.schedule_text()
-        # 次回だけを出す（その次は載せない）
-        context['next_session'] = tea.format_session(tea.upcoming_sessions(count=1)[0])
+        # 受け付けている次回だけを出す（その次は載せない）。開催まで 1 週間を切った回は締め切っている
+        context['next_session'] = tea.format_session(tea.next_session())
+        context['lead_days'] = settings.TEA_LEAD_DAYS
         context['ready'] = tea.is_ready()
-        # 入力に誤りがあったときは、ポップアップを開いたまま出し直す
-        context['open_dialog'] = context['form'].is_bound
         return context
 
     def post(self, request, *args, **kwargs):
-        ActionCount.record_now(request, 'tea_apply')
-        return super().post(request, *args, **kwargs)
-
-    def form_valid(self, form):
         if not tea.is_ready():
-            form.add_error(None, 'いまは参加を受け付けていません。')
-            return self.form_invalid(form)
+            return redirect('home:tea')
 
-        detect_and_block_burst_submissions(self.request)
-        try:
-            form.send_email(tea.upcoming_sessions(count=1)[0])
-        except (smtplib.SMTPException, OSError, BadHeaderError):
-            logger.exception('お茶会のリンクのメール送信に失敗しました')
-            form.add_error(None, 'メールの送信に失敗しました。'
-                                 'お手数ですが時間をおいて再度お試しください。')
-            return self.form_invalid(form)
-
-        # アドレスはログに残さない
-        logger.info('お茶会の参加希望を受け付けました')
-        return super().form_valid(form)
+        start = tea.next_session()
+        # 同じ回の押し直しは数えない（リンクだけ出す）
+        if request.session.get(TEA_SESSION_KEY) != start.isoformat():
+            ActionCount.record_now(request, tea.wish_action(start))
+            request.session[TEA_SESSION_KEY] = start.isoformat()
+        # リンクは別のページで出す（再読み込みで知らせが重ならないように）
+        return redirect('home:tea_sent')
 
 
 @method_decorator(login_not_required, name='dispatch')
 class TeaSentView(NavMixin, TemplateView):
-    """お茶会のリンクを送ったあとのページ。押し直しで遮断に当たらないよう、フォームは置かない。"""
+    """「参加を希望する」を押したあとのページ。次回の Meet のリンクを出す。
+
+    リンクを出すのは、押した回（セッションの TEA_SESSION_KEY）がまだ終わっていないときだけ。
+    受付を締め切ったあと（開催まで 1 週間を切ったあと）も、押した人には開催までリンクを出す。
+    押さずに直接開いたときや、その回が終わったときは、お茶会のページへ案内する。
+    このページに「参加を希望する」は置かない（もうリンクを出しているので要らない）。
+    """
 
     template_name = 'home/tea_sent.html'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['schedule'] = tea.schedule_text()
-        # 次回だけを出す（その次は載せない）
-        context['next_session'] = tea.format_session(tea.upcoming_sessions(count=1)[0])
+        pressed = parse_datetime(self.request.session.get(TEA_SESSION_KEY) or '')
+        if pressed and not tea.has_ended(pressed):
+            # 押した回のリンク
+            context['next_session'] = tea.format_session(pressed)
+            context['meet_url'] = tea.meet_url_for(pressed)
+        else:
+            # 受け付けている次回だけを出す（その次は載せない）
+            context['next_session'] = tea.format_session(tea.next_session())
         return context
 
 

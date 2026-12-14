@@ -32,6 +32,15 @@
                 <span class="menu-desc">攻撃用のパス探し・人のふりをしたロボット・スキャナーなど。アクセス元（IP・User-Agent）の一覧を見られます。</span>
             </a>
 
+            {# お茶会の参加希望。誰が押したかは分からない（アドレスは受け取らない）。開く先は無い #}
+            {% for row in tea %}
+            <div class="card menu-card">
+                <span class="menu-label">// お茶会の参加希望（{% if row.closed %}受付終了{% else %}受付中{% endif %}）</span>
+                <span class="menu-count">{{ row.count }}</span>
+                <span class="menu-desc">{{ row.session }} の回に「参加を希望する」を押した数（同じブラウザの押し直しは数えない）。受付は開催の 1 週間前まで。誰が来るかは当日の Meet で分かります。</span>
+            </div>
+            {% endfor %}
+
         </div>
 
     </section>

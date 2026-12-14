@@ -1,18 +1,38 @@
 {% extends "base.html" %}
 
-{% block title %}お茶会のリンクを送りました — fun IT club{% endblock %}
+{% block title %}お茶会の参加リンク — fun IT club{% endblock %}
 
+{# 押した人ごとの画面なので、検索結果に出さない #}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
 {% block main_class %} class="page-white"{% endblock %}
 
 {% block contents %}
 <div class="container tea-page">
 
-    {# 送ったあとのページ。押し直しで連続送信の遮断に当たらないよう、フォームも参加するのボタンも置かない #}
+    {# 「参加を希望する」を押したあとのページ（views.TeaSentView）。もうリンクを出しているので「参加を希望する」は置かない #}
     <section class="section">
-        <h2 class="join-heading">お茶会のリンクを送りました</h2>
+        {% if meet_url %}
+        <h2 class="join-heading">お茶会の参加リンク</h2>
         <p class="tea-lead">
-            入力いただいた大学のメールアドレスに、Google Meet の参加リンクをお送りしました。
-            時間になったら、メールのリンクから入ってください。
+            参加希望をありがとうございます。運営にお知らせしました。
+            時間になったら、下のリンクから Google Meet に入ってください。
+        </p>
+
+        <dl class="tea-info card">
+            <dt>次回</dt>
+            <dd>{{ next_session }}</dd>
+            <dt>参加リンク</dt>
+            <dd><a href="{{ meet_url }}" target="_blank" rel="noopener noreferrer">{{ meet_url }}</a></dd>
+        </dl>
+
+        <p class="tea-help">
+            Meet には大学の Google アカウントで入ってください。
+            リンクはこの回（{{ next_session }}）だけのものです。ほかの回に参加するときは、その回の前にお茶会のページからもう一度どうぞ。
+        </p>
+        {% else %}
+        <h2 class="join-heading">お茶会</h2>
+        <p class="tea-lead">
+            参加リンクは、お茶会のページの「参加する」から表示されます。
         </p>
 
         <dl class="tea-info card">
@@ -22,12 +42,12 @@
             <dd>{{ next_session }}</dd>
         </dl>
 
-        <p class="tea-help">
-            メールが届かないときは、迷惑メールのフォルダもご確認ください。それでも見つからないときは
-            <a href="mailto:{{ public_contact }}">{{ public_contact }}</a> までご連絡ください。
-        </p>
+        <a class="btn btn-primary tea-back" href="{% url 'home:tea' %}">お茶会のページへ</a>
+        {% endif %}
 
-        <a class="btn btn-primary tea-back" href="{% url 'home:index' %}">トップへ戻る</a>
+        <p class="tea-help">
+            ご質問は <a href="mailto:{{ public_contact }}">{{ public_contact }}</a> までどうぞ。
+        </p>
     </section>
 
 </div>

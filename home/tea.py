@@ -1,7 +1,7 @@
 # home/tea.py
 #
-# お茶会（/tea/）の日程。毎月 第1・第3土曜日の 10:00 から 30 分（settings.TEA_*）。
-# 日程は決まりごとから計算するだけで、DB には持たない。
+# お茶会（/tea/）の日程と、回ごとの参加希望の数（運営はコンソールで見る）。
+# 日程は毎月 第1・第3土曜日の 10:00 から 30 分（settings.TEA_*）。決まりごとから計算するだけで、DB には持たない。
 
 import calendar
 from datetime import datetime, timedelta
@@ -42,6 +42,24 @@ def upcoming_sessions(now=None, count=2):
     return found[:count]
 
 
+def next_session(now=None):
+    """参加希望を受け付ける「次回」。開催まで settings.TEA_LEAD_DAYS 日以上ある、いちばん早い回。"""
+    now = now or timezone.now()
+    lead = timedelta(days=settings.TEA_LEAD_DAYS)
+    count = 2
+    while True:
+        for start in upcoming_sessions(now, count=count):
+            if start - now >= lead:
+                return start
+        count += 2
+
+
+def has_ended(start, now=None):
+    """その回が終わったか。"""
+    now = now or timezone.now()
+    return start + timedelta(minutes=settings.TEA_MINUTES) <= now
+
+
 def format_session(start):
     """「2026年12月19日（土）10:00〜10:30」の形にする。"""
     start = timezone.localtime(start)
@@ -71,4 +89,24 @@ def meet_url_for(start):
 
 def is_ready():
     """参加希望を受け付けられるか（次回の Meet のリンクが設定されているか）。"""
-    return bool(meet_url_for(upcoming_sessions(count=1)[0]))
+    return bool(meet_url_for(next_session()))
+
+
+
+#: お茶会の参加希望を数える ActionCount の名前の頭。後ろに回の日付を付ける（tea_wish:2026-12-19）
+WISH_ACTION = 'tea_wish'
+
+
+def wish_action(start):
+    """その回の参加希望を数える ActionCount の名前。"""
+    return f'{WISH_ACTION}:{timezone.localtime(start).date().isoformat()}'
+
+
+def wishes_for(start):
+    """その回の参加希望の数（押された日にかかわらず合計する）。コンソールに出す。"""
+    from django.db.models import Sum
+
+    from console.models import ActionCount
+
+    total = ActionCount.objects.filter(name=wish_action(start)).aggregate(n=Sum('count'))['n']
+    return total or 0

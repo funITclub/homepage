@@ -74,8 +74,9 @@ class ActionCount(models.Model):
     #: 数えるボタン。値はコンソールに出す名前
     ACTIONS = {
         'join_apply': '申し込みページの「申し込む」ボタン',
-        'tea_apply': 'お茶会のポップアップの「送る」ボタン',
     }
+    # お茶会の「参加を希望する」は回ごとに「tea_wish:<回の日付>」で数える（home.tea.wish_action）。
+    # 同じブラウザの同じ回の押し直しは数えない。2026-12-14 までの「tea_apply」は、アドレスを入れて「送る」の回数。
 
     #: WG への参加のボタン（name は「<キー>:<WG の pk>」）。値はコンソールに出す名前
     WG_JOIN_ACTIONS = {

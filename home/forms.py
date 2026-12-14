@@ -39,7 +39,7 @@ CHAT_FAILED_NOTE = 'お知らせの Chat スペースに追加できませんで
 
 
 class UniversityEmailForm(forms.Form):
-    """大学のメールアドレスだけを受け付けるフォームの土台（参加の申し込みとお茶会で同じ制約にする）。"""
+    """大学のメールアドレスだけを受け付けるフォームの土台（参加の申し込みで使う）。"""
 
     email = forms.EmailField(
         label='大学のメールアドレス',
@@ -169,68 +169,3 @@ def _next_step(classroom, summary, contact):
         f'{contact} までお知らせください。\n\n'
     )
 
-
-class TeaForm(UniversityEmailForm):
-    """お茶会（/tea/）の参加希望。入力されたアドレスに Meet のリンクを送り、運営にも知らせる（DB には残さない）。
-
-    参加の申し込みと同じく、入力されたアドレスの持ち主は確かめていない。他人のアドレスを入れられても
-    届くのは決まった文面（日時とリンク）だけになるよう、自由記述の欄は持たせない。
-
-    運営への知らせは、参加の申し込み（手作業が要るときだけ知らせる）と違い、毎回送る。
-    お茶会は運営が出て話す会なので、誰が来るかを前もって知っておくため（2026-12-05 に決めた）。
-    """
-
-    def send_email(self, next_session):
-        """本人に Meet のリンクを、運営に参加希望があったことを、1本の接続でまとめて送る。
-
-        next_session は次回の開催日時（home.tea.upcoming_sessions の先頭）。その次は載せない。
-        """
-        from .tea import format_session, meet_url_for, schedule_text
-
-        email = self.cleaned_data['email']
-        contact = public_contact_email()
-        upcoming = f'次回: {format_session(next_session)}\n'
-
-        # 運営あて。そのまま返信すれば参加希望の人に届くよう Reply-To を本人にする。
-        notification = EmailMessage(
-            subject=f'[{settings.SITE_NAME}] お茶会の参加希望',
-            body=(
-                '公開サイトのお茶会のページから参加希望がありました。\n'
-                '本人には Meet のリンクを送りました。\n\n'
-                f'メールアドレス: {email}\n'
-                f'{upcoming}\n'
-                '--\n'
-                'このメールは公開サイト（/tea/）から自動送信しています。\n'
-                'このまま返信すると参加希望の人に届きます。\n'
-            ),
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            to=notification_emails(),
-            reply_to=[email],
-        )
-
-        link = EmailMessage(
-            subject=f'[{settings.SITE_NAME}] お茶会の参加リンク',
-            body=(
-                f'{settings.SITE_NAME} のお茶会への参加希望をありがとうございます。\n'
-                '時間になったら、下のリンクから Google Meet に入ってください。\n\n'
-                f'■ 参加リンク（Google Meet。{format_session(next_session)} の回）\n'
-                f'{meet_url_for(next_session)}\n'
-                '第1土曜と第3土曜でリンクが違います。ほかの回に参加するときは、もう一度お申し込みください。\n\n'
-                '■ 日時\n'
-                f'{schedule_text()}\n'
-                f'{upcoming}\n'
-                '■ 内容\n'
-                '活動の紹介と、ご質問への回答です。\n\n'
-                '■ このメールに心当たりがない場合\n'
-                '第三者があなたのメールアドレスを入力した可能性があります。\n'
-                'このメールは破棄してください。\n'
-                f'気になる場合は {contact} までお知らせください。\n\n'
-                '--\n'
-                f'{settings.SITE_NAME}（{settings.SITE_TAGLINE}）\n'
-                'このメールは自動送信です。ご質問はこのまま返信してください。\n'
-            ),
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            to=[email],
-            reply_to=[contact],
-        )
-        get_connection().send_messages([notification, link])
