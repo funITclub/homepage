@@ -77,8 +77,20 @@ def week_of(start):
 
 
 def meet_url_for(start):
-    """その回の Meet のリンク（settings.TEA_MEET_URLS）。その週のリンクが無ければ空。"""
-    return settings.TEA_MEET_URLS.get(week_of(start), '')
+    """その回の Meet のリンク（home.models.TeaMeet。編集画面で変える）。その週のリンクが無ければ空。"""
+    from .models import TeaMeet
+
+    return TeaMeet.objects.filter(week=week_of(start)).values_list('url', flat=True).first() or ''
+
+
+def locked_sessions(now=None):
+    """リンクを変えられない回：受付を締め切って（開催まで TEA_LEAD_DAYS 日を切って）、まだ終わっていない回。
+
+    {第何土曜: 開始日時}。押した人に出したリンクと食い違わないよう、開催が終わるまで編集させない。
+    """
+    now = now or timezone.now()
+    accepting = next_session(now)
+    return {week_of(start): start for start in upcoming_sessions(now, count=3) if start < accepting}
 
 
 def is_ready():

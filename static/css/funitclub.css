@@ -2045,6 +2045,13 @@ a.visitors-hero:hover {
     resize: vertical;
 }
 
+/* 変えられない欄（お茶会の Meet のリンクの、受付を締め切った回など） */
+.form-row input:disabled {
+    color: var(--ink-2);
+    background: #EEF1F4;
+    cursor: not-allowed;
+}
+
 /* スマホでは入力例（placeholder）が欄に収まらず途中で切れるので、入力例だけ小さくする。
  * 入力する文字は 16px 以上のまま（iPhone はそれより小さい欄を押すと画面を拡大する） */
 @media (max-width: 720px) {

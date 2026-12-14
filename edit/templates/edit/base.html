@@ -25,6 +25,7 @@
             <a href="{% url 'edit:news:editor_list' %}" {% if section == 'news' %}class="is-active"{% endif %}>お知らせ</a>
             <a href="{% url 'edit:catalog:wg_list' %}" {% if section == 'wg' %}class="is-active"{% endif %}>WG紹介</a>
             <a href="{% url 'edit:catalog:work_list' %}" {% if section == 'works' %}class="is-active"{% endif %}>成果物紹介</a>
+            <a href="{% url 'edit:tea' %}" {% if section == 'tea' %}class="is-active"{% endif %}>お茶会</a>
         </nav>
 
         <form class="editor-signout" method="post" action="{% url 'edit:logout' %}">

@@ -457,7 +457,7 @@ class TeaView(NavMixin, TemplateView):
     運営にメールでは知らせない（2026-12-14 に、毎回メールで知らせる形からコンソールで見る形に変えた）。
     参加の申し込みのような IP の遮断（detect_and_block_burst_submissions）はかけない。構内の回線は
     IP を共有していて、お茶会の前に学内の何人かが続けて押すと、構内からサイト全体が見られなくなるため。
-    次回の Meet のリンク（settings.TEA_MEET_URLS。home.tea.meet_url_for）が未設定のあいだは、
+    次回の Meet のリンク（home.models.TeaMeet。home.tea.meet_url_for）が未設定のあいだは、
     日時だけを出して受け付けない。
     """
 

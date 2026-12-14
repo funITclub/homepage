@@ -73,6 +73,7 @@ docs/                  補足資料（開発の手順・技術設計・セキュ
 | `/edit/news/` | お知らせの編集 |
 | `/edit/wg/` | WG紹介の編集 |
 | `/edit/works/` | 成果物紹介の編集 |
+| `/edit/tea/` | お茶会の Meet のリンク（第1・第3土曜の回ごと。受付を締め切った回は開催が終わるまで変えられない） |
 | `/console/` | 運営コンソール（サイトの様子を見る） |
 | `/console/pageviews/` | ページビュー数 |
 | `/console/members/` | 会員数 |
@@ -122,7 +123,10 @@ docs/                  補足資料（開発の手順・技術設計・セキュ
 `/tea/sent/` は、押した回が今の次回のあいだだけリンクを出す。締め切ったあとは出さないので、ページで
 「リンクを控えておいてください」と案内する。直接開いたときも出さず、お茶会のページへ案内する。
 Meet は第1土曜と第3土曜で分けてあり（カレンダーの予定が週ごとに別のため）、出すのは次回の回のリンクだけ。
-リンクは公開リポジトリに書かない（環境変数 `TEA_MEET_URL_WEEK1`・`TEA_MEET_URL_WEEK3`）。
+リンクは DB（`home.models.TeaMeet`）に持ち、編集画面（`/edit/tea/`）で変える（2026-12-14 に環境変数
+`TEA_MEET_URL_WEEK1`・`TEA_MEET_URL_WEEK3` から移した。移行 `home/0004` が、そのときの環境変数の値を DB に写す）。
+受け付けるのは `https://meet.google.com/` で始まるリンクだけ。**受付を締め切った回（開催まで 1 週間を切った回）のリンクは、
+開催が終わるまで変えられない**（参加した人に出したリンクと食い違って混乱しないように）。
 次回のリンクが未設定のあいだは日時だけを出し、参加希望は受け付けない。
 
 ### 変えてはいけないこと
@@ -133,6 +137,7 @@ Meet は第1土曜と第3土曜で分けてあり（カレンダーの予定が�
 | 「参加」のフォームに入力欄を置かない | 個人情報を受け取らないため | `home/tests.py` の `test_form_asks_for_nothing` |
 | **参加の申し込みのような IP の遮断をかけない** | 構内の回線は IP を共有している。お茶会の前に学内の何人かが続けて押すと、構内からサイト全体が見られなくなる。数を水増しされても、困るのは数が多く見えることだけ | `test_many_presses_from_one_ip_do_not_block_it` |
 | 同じブラウザの同じ回の押し直しは数えない | 数を「来そうな人数」に近づけるため | `test_pressing_again_for_the_same_session_is_not_counted` |
+| **受付を締め切った回の Meet のリンクは、開催が終わるまで編集画面で変えられない** | 参加した人に出したリンクと食い違って混乱しないように | `test_closed_sessions_link_cannot_be_changed` |
 
 ## WG への参加（`/wg/<id>/join/`）
 
@@ -469,7 +474,7 @@ Azure App Service（`funITclub`）のアプリケーション設定。hirahira-r
 | `JOIN_FROM_EMAIL` | 未設定（既定） | 任意。差出人アドレス。既定は `no-reply@funitclub.org` |
 | `JOIN_NOTIFY_EMAIL` | 設定済み | 管理者テーブルが空のときの予備の宛先（通知用） |
 | `PUBLIC_CONTACT_EMAIL` | 未設定（既定） | 任意。同じく予備の公開問い合わせ先。既定は `contact@funitclub.org` |
-| `TEA_MEET_URL_WEEK1` / `TEA_MEET_URL_WEEK3` | 設定済み（2026-12-05） | お茶会の Google Meet のリンク（第1土曜用・第3土曜用）。「参加」を押した人に、次回の回のリンクだけを画面に出す。次回のリンクが無いあいだは参加希望を受け付けない |
+| `TEA_MEET_URL_WEEK1` / `TEA_MEET_URL_WEEK3` | 使わない（2026-12-14〜） | お茶会の Meet のリンクは DB に移した（編集画面の `/edit/tea/`）。移行 `home/0004` を当てたときに一度だけ読んで DB に写す。写したあとは App Service のアプリケーション設定から消してよい |
 | `CLUB_CLASSROOM_COURSE` | 設定済み | クラブの Classroom のクラス。ここにいる人をメンバーとみなす |
 | `CLUB_CHAT_SPACE` | 設定済み（2026-10-25） | 任意。クラブのお知らせの Chat スペースの URL。参加の申し込みで申込者を追加する（[deploy.txt](deploy.txt) の「クラブのお知らせの Chat スペース」） |
 | `GOOGLE_OAUTH_CLIENT_ID` | 設定済み | Google の OAuth クライアント |

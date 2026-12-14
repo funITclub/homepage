@@ -63,3 +63,36 @@ class BlockedIp(models.Model):
     @property
     def is_active(self):
         return self.is_permanent or self.expires_at > timezone.now()
+
+
+MEET_URL_PREFIX = 'https://meet.google.com/'
+
+
+def validate_meet_url(value):
+    """Google Meet のリンクだけを受け付ける（ほかのサイトへ誘導されないように）。"""
+    from django.core.exceptions import ValidationError
+
+    if value and not value.startswith(MEET_URL_PREFIX):
+        raise ValidationError(f'Google Meet のリンク（{MEET_URL_PREFIX} で始まるもの）を入れてください。')
+
+
+class TeaMeet(models.Model):
+    """お茶会（/tea/）の Meet のリンク。第何土曜の回かごとに 1 行（settings.TEA_WEEKS）。
+
+    2026-12-14 に環境変数（TEA_MEET_URL_WEEK1・TEA_MEET_URL_WEEK3）から移した。編集画面（/edit/tea/）で変える。
+    受付を締め切った回（開催まで 1 週間を切った回）のリンクは、開催が終わるまで変えられない
+    （押した人に出したリンクと食い違わないように。home.tea.locked_weeks）。
+    """
+
+    week = models.PositiveSmallIntegerField('第何土曜', unique=True)
+    url = models.URLField('Meet のリンク', blank=True, validators=[validate_meet_url])
+    updated_at = models.DateTimeField('更新日時', auto_now=True)
+
+    class Meta:
+        db_table = 'funitclub_tea_meet'
+        ordering = ['week']
+        verbose_name = 'お茶会の Meet のリンク'
+        verbose_name_plural = 'お茶会の Meet のリンク'
+
+    def __str__(self):
+        return f'第{self.week}土曜 {self.url}'

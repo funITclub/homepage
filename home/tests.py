@@ -775,12 +775,20 @@ WEEK1 = 'https://meet.google.com/aaa-week-one'
 WEEK3 = 'https://meet.google.com/bbb-week-thr'
 
 
-@override_settings(TEA_MEET_URLS={1: WEEK1, 3: WEEK3})
+def set_meets(links):
+    """お茶会の Meet のリンクを {第何土曜: URL} にする（home.models.TeaMeet）。"""
+    from .models import TeaMeet
+    TeaMeet.objects.all().delete()
+    for week, url in links.items():
+        TeaMeet.objects.create(week=week, url=url)
+
+
 class TeaWeeklyLinkTests(TestCase):
-    """第1土曜と第3土曜で Meet のリンクを分ける。メールには次回の回のリンクだけを載せる。"""
+    """第1土曜と第3土曜で Meet のリンクを分ける。画面には次回の回のリンクだけを出す。"""
 
     def setUp(self):
         cache.clear()
+        set_meets({1: WEEK1, 3: WEEK3})
 
     def at(self, *args):
         return timezone.make_aware(timezone.datetime(*args))
@@ -791,9 +799,9 @@ class TeaWeeklyLinkTests(TestCase):
         self.assertEqual(tea.meet_url_for(self.at(2026, 12, 19, 10, 0)), WEEK3)
         self.assertEqual(tea.meet_url_for(self.at(2027, 1, 2, 10, 0)), WEEK1)
 
-    @override_settings(TEA_MEET_URLS={3: WEEK3})
     def test_no_link_for_a_week_without_one(self):
         from . import tea
+        set_meets({3: WEEK3})
         self.assertEqual(tea.meet_url_for(self.at(2027, 1, 2, 10, 0)), '')
 
     def press_at(self, now):
@@ -822,20 +830,20 @@ class TeaWeeklyLinkTests(TestCase):
         self.assertNotIn(WEEK3, page)
         self.assertNotIn(WEEK1, page)
 
-    @override_settings(TEA_MEET_URLS={1: WEEK1})
     def test_not_ready_when_the_next_sessions_link_is_missing(self):
+        set_meets({1: WEEK1})
         with mock.patch('home.tea.timezone.now', return_value=self.at(2026, 12, 5, 19, 0)):
             response = self.client.get(reverse('home:tea'))
         self.assertContains(response, '参加の受付は準備中です。')
 
 
-@override_settings(TEA_MEET_URLS={1: MEET, 3: MEET})
 class TeaTests(TestCase):
     """お茶会（/tea/）。「参加」で次回の参加希望を数え（運営はコンソールで見る）、次回の Meet のリンクを出す。
     アドレスは受け取らない。"""
 
     def setUp(self):
         cache.clear()
+        set_meets({1: MEET, 3: MEET})
         self.url = reverse('home:tea')
 
     def at(self, *args):
@@ -976,13 +984,82 @@ class TeaTests(TestCase):
         self.assertNotContains(response, '<form')
         self.assertNotContains(response, 'tea-open')
 
-    @override_settings(TEA_MEET_URLS={})
     def test_not_ready_without_the_link(self):
+        set_meets({})
         response = self.client.get(self.url)
         self.assertContains(response, '参加の受付は準備中です。')
         self.assertNotContains(response, '<dialog')
         self.client.post(self.url)
         self.assertEqual(self.wishes(), {})
+
+
+class TeaMeetEditTests(TestCase):
+    """お茶会の Meet のリンクの編集（/edit/tea/）。受付を締め切った回は、開催が終わるまで変えられない。"""
+
+    def setUp(self):
+        set_meets({1: WEEK1, 3: WEEK3})
+        self.url = reverse('edit:tea')
+        self.client.force_login(User.objects.create_user('editor', password='x'))
+
+    def at(self, *args):
+        return timezone.make_aware(timezone.datetime(*args))
+
+    def links(self):
+        from .models import TeaMeet
+        return dict(TeaMeet.objects.values_list('week', 'url'))
+
+    def test_needs_login(self):
+        self.client.logout()
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 302)
+
+    def test_changes_both_links_when_nothing_is_closed(self):
+        # 12/5 の夜：12/19 は 13 日後なので受付中。締め切った回は無い
+        with mock.patch('home.tea.timezone.now', return_value=self.at(2026, 12, 5, 19, 0)):
+            page = self.client.get(self.url).content.decode()
+            self.assertNotIn('disabled', page)
+            self.client.post(self.url, {'week1': 'https://meet.google.com/new-one',
+                                        'week3': 'https://meet.google.com/new-thr'})
+        self.assertEqual(self.links(), {1: 'https://meet.google.com/new-one', 3: 'https://meet.google.com/new-thr'})
+
+    def test_closed_sessions_link_cannot_be_changed(self):
+        # 12/14：12/19（第3土曜）は 5 日後で締め切り。第1土曜（1/2）は変えられる
+        with mock.patch('home.tea.timezone.now', return_value=self.at(2026, 12, 14, 12, 0)):
+            page = self.client.get(self.url).content.decode()
+            self.assertIn('2026年12月19日（土）10:00〜10:30 の回は受付を締め切ったので', page)
+            self.client.post(self.url, {'week1': 'https://meet.google.com/new-one',
+                                        'week3': 'https://meet.google.com/evil-try'})
+        self.assertEqual(self.links(), {1: 'https://meet.google.com/new-one', 3: WEEK3})
+
+    def test_unlocked_after_the_session_ends(self):
+        with mock.patch('home.tea.timezone.now', return_value=self.at(2026, 12, 19, 10, 30)):
+            self.client.post(self.url, {'week1': WEEK1, 'week3': 'https://meet.google.com/new-thr'})
+        self.assertEqual(self.links()[3], 'https://meet.google.com/new-thr')
+
+    def test_only_meet_links(self):
+        with mock.patch('home.tea.timezone.now', return_value=self.at(2026, 12, 5, 19, 0)):
+            response = self.client.post(self.url, {'week1': 'https://example.com/phish', 'week3': WEEK3})
+        self.assertContains(response, 'Google Meet のリンク')
+        self.assertEqual(self.links()[1], WEEK1)
+
+    def test_empty_stops_that_week(self):
+        with mock.patch('home.tea.timezone.now', return_value=self.at(2026, 12, 5, 19, 0)):
+            self.client.post(self.url, {'week1': '', 'week3': WEEK3})
+        self.assertEqual(self.links()[1], '')
+
+    def test_menu_links_here(self):
+        self.assertContains(self.client.get(reverse('edit:index')), f'href="{self.url}"')
+
+    def test_migration_copies_links_from_the_environment(self):
+        """それまで環境変数に入れていたリンクは、移行のときに DB へ移す。"""
+        import importlib
+        from django.apps import apps
+        migration = importlib.import_module('home.migrations.0004_tea_meet')
+        set_meets({})
+        env = {'TEA_MEET_URL_WEEK1': WEEK1, 'TEA_MEET_URL_WEEK3': ''}
+        with mock.patch.dict('os.environ', env):
+            migration.copy_links_from_environment(apps, None)
+        self.assertEqual(self.links(), {1: WEEK1})
 
 
 class GuideTests(TestCase):
