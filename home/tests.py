@@ -848,6 +848,7 @@ class TeaTests(TestCase):
         self.assertContains(response, '<button class="btn btn-lg tea-open" type="submit">参加 ')
         self.assertNotContains(response, '<dialog')
         self.assertNotContains(response, MEET)
+        self.assertContains(response, '学外の方は参加できません。')
         # 次回だけを出し、その次は載せない
         self.assertContains(response, '<dt>次回</dt>')
         self.assertNotContains(response, 'その次')
@@ -879,6 +880,7 @@ class TeaTests(TestCase):
             page = self.client.get(reverse('home:tea_sent'))
         self.assertContains(page, MEET)
         self.assertContains(page, 'noindex')
+        self.assertContains(page, '学外の方は参加できません。')
         # 回ごと（12/19 の回）に数える。運営にメールは送らない
         self.assertEqual(self.wishes(), {'tea_wish:2026-12-19': 1})
         self.assertEqual(len(mail.outbox), 0)
