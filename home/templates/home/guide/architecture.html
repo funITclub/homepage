@@ -193,7 +193,7 @@
     </div>
     <div class="gd-grid gd-grid-3">
         <div class="card gd-card"><h3>秘密は Key Vault に置く</h3><p>App Service には参照だけを書く。取り出せるのはマネージド ID だけ</p></div>
-        <div class="card gd-card"><h3>なりすまし対策</h3><p>SPF・DKIM に加えて DMARC（p=none）を設定済み</p></div>
+        <div class="card gd-card"><h3>なりすまし対策</h3><p>SPF・DKIM に加えて DMARC（p=quarantine）。funitclub.org を騙るメールは迷惑メールに入る</p></div>
         <div class="card gd-card"><h3>期限が来たら通知する</h3><p>シークレットは 2028-08-19 に失効。1 日 1 回の点検で知らせる</p></div>
     </div>
 </section>
