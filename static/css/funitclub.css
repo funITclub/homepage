@@ -1882,6 +1882,46 @@ main.page-white {
     color: var(--ink-2);
 }
 
+/* 運営コンソールの 2 段目（お茶会の参加希望） */
+
+.console-row {
+    margin-top: 24px;
+}
+
+/* 開く先の無いカードなので、触れても枠を出さない */
+.tea-wishes:hover {
+    outline: none;
+}
+
+.tea-wishes-table {
+    width: 100%;
+    font-size: .8rem;
+    color: var(--ink);
+}
+
+.tea-wishes-table th,
+.tea-wishes-table td {
+    padding: 3px 0;
+    vertical-align: top;
+}
+
+.tea-wishes-table th {
+    width: 5.5em;
+    font-weight: 700;
+    color: var(--accent-ink);
+}
+
+.tea-wishes-table .tea-wishes-n {
+    font-family: var(--mono);
+    font-weight: 700;
+    text-align: right;
+}
+
+.tea-wishes-table .is-closed th,
+.tea-wishes-table .is-closed td {
+    color: var(--ink-2);
+}
+
 /* 運営コンソールの「今日の訪問者数」。いちばん目立たせる */
 
 .visitors-hero {

@@ -924,29 +924,39 @@ class TeaTests(TestCase):
         self.client.post(self.url)
         self.assertEqual(self.wishes(), {})
 
+    def console_card(self, now):
+        """その時刻のコンソールのトップの、お茶会のカード（1 枚）を返す。"""
+        with mock.patch('home.tea.timezone.now', return_value=now):
+            self.client.force_login(User.objects.create_user('staff', password='x'))
+            html = self.client.get(reverse('console:index')).content.decode()
+        self.assertEqual(html.count('// お茶会の参加希望'), 1)
+        # 2 段目（会員数などの段とは別の段）に置く
+        self.assertIn('<div class="grid-3 console-row">\n            <div class="card menu-card tea-wishes">', html)
+        return html.split('// お茶会の参加希望')[1].split('</div>')[0]
+
     def test_console_shows_the_next_sessions_wishes(self):
         with mock.patch('home.tea.timezone.now', return_value=self.at(2026, 12, 5, 19, 0)):
             self.client.post(self.url)
             Client().post(self.url)
-            self.client.force_login(User.objects.create_user('staff', password='x'))
-            html = self.client.get(reverse('console:index')).content.decode()
-        card = html.split('お茶会の参加希望（受付中）')[1].split('</div>')[0]
+        card = self.console_card(self.at(2026, 12, 5, 19, 0))
         self.assertIn('<span class="menu-count">2</span>', card)
-        self.assertIn('2026年12月19日（土）10:00〜10:30 の回', card)
-        self.assertNotIn('受付終了', html)
+        self.assertIn('<th>受付中</th>', card)
+        self.assertIn('2026年12月19日（土）10:00〜10:30', card)
+        self.assertNotIn('受付終了', card)
 
     def test_console_keeps_showing_a_closed_session_until_it_is_held(self):
         with mock.patch('home.tea.timezone.now', return_value=self.at(2026, 12, 5, 19, 0)):
             self.client.post(self.url)
-        with mock.patch('home.tea.timezone.now', return_value=self.at(2026, 12, 14, 12, 0)):
-            self.client.force_login(User.objects.create_user('staff', password='x'))
-            html = self.client.get(reverse('console:index')).content.decode()
-        closed = html.split('お茶会の参加希望（受付終了）')[1].split('</div>')[0]
-        self.assertIn('<span class="menu-count">1</span>', closed)
+        card = self.console_card(self.at(2026, 12, 14, 12, 0))
+        # 大きい数字は受付中の回（1/2）の数
+        self.assertIn('<span class="menu-count">0</span>', card)
+        closed = card.split('<tr class="is-closed">')[1].split('</tr>')[0]
+        self.assertIn('受付終了', closed)
         self.assertIn('2026年12月19日', closed)
-        accepting = html.split('お茶会の参加希望（受付中）')[1].split('</div>')[0]
-        self.assertIn('<span class="menu-count">0</span>', accepting)
+        self.assertIn('<td class="tea-wishes-n">1</td>', closed)
+        accepting = card.split('<th>受付中</th>')[1].split('</tr>')[0]
         self.assertIn('2027年1月2日', accepting)
+        self.assertIn('<td class="tea-wishes-n">0</td>', accepting)
 
     def test_a_session_less_than_a_week_away_is_closed(self):
         """次回は開催まで 1 週間以上ある回。12/14 には 12/19（5 日後）を締め切り、1/2 を受け付ける。"""
