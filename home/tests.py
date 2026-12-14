@@ -797,7 +797,7 @@ class TeaWeeklyLinkTests(TestCase):
         self.assertEqual(tea.meet_url_for(self.at(2027, 1, 2, 10, 0)), '')
 
     def press_at(self, now):
-        """その時刻に「参加を希望する」を押し、リンクのページを返す。"""
+        """その時刻に「参加」を押し、リンクのページを返す。"""
         with mock.patch('home.tea.timezone.now', return_value=now):
             self.client.post(reverse('home:tea'))
             return self.client.get(reverse('home:tea_sent')).content.decode()
@@ -831,7 +831,7 @@ class TeaWeeklyLinkTests(TestCase):
 
 @override_settings(TEA_MEET_URLS={1: MEET, 3: MEET})
 class TeaTests(TestCase):
-    """お茶会（/tea/）。「参加を希望する」で回ごとの参加希望を数え（運営はコンソールで見る）、次回の Meet のリンクを出す。
+    """お茶会（/tea/）。「参加」で次回の参加希望を数え（運営はコンソールで見る）、次回の Meet のリンクを出す。
     アドレスは受け取らない。"""
 
     def setUp(self):
@@ -845,8 +845,8 @@ class TeaTests(TestCase):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, '毎月 第1・第3土曜日 10:00〜10:30')
-        self.assertContains(response, 'data-tea-open')
-        self.assertContains(response, '<dialog class="tea-dialog"')
+        self.assertContains(response, '<button class="btn btn-lg tea-open" type="submit">参加 ')
+        self.assertNotContains(response, '<dialog')
         self.assertNotContains(response, MEET)
         # 次回だけを出し、その次は載せない
         self.assertContains(response, '<dt>次回</dt>')
@@ -860,13 +860,13 @@ class TeaTests(TestCase):
         self.assertIn('<span class="hero-sublink-bubble" aria-hidden="true">Click</span>', hero)
         self.assertIn('会員とお茶しながら<span class="nowrap">気楽に話しませんか？</span>', hero)
 
-    def test_dialog_asks_for_nothing(self):
-        """アドレスも名前も受け取らない。"""
+    def test_form_asks_for_nothing(self):
+        """アドレスも名前も受け取らない（フォームにあるのは CSRF の印とボタンだけ）。"""
         html = self.client.get(self.url).content.decode()
-        dialog = html.split('<dialog')[1].split('</dialog>')[0]
-        self.assertNotIn('<input type="email"', dialog)
-        self.assertNotIn('<textarea', dialog)
-        self.assertIn('参加を希望する', dialog)
+        form = html.split('<form class="tea-form"')[1].split('</form>')[0]
+        self.assertEqual(re.findall(r'<input[^>]*name="([^"]+)"', form), ['csrfmiddlewaretoken'])
+        self.assertNotIn('<textarea', form)
+        self.assertNotIn('<select', form)
 
     def wishes(self):
         from console.models import ActionCount
@@ -952,14 +952,15 @@ class TeaTests(TestCase):
         self.assertEqual(tea.next_session(self.at(2026, 12, 12, 10, 0)).day, 19)
         self.assertEqual(tea.next_session(self.at(2026, 12, 12, 10, 1)).month, 1)
 
-    def test_link_stays_until_the_pressed_session_is_held(self):
-        """締め切ったあとも、押した人には開催までその回のリンクを出す。"""
+    def test_link_is_hidden_once_the_session_is_closed(self):
+        """参加できるのは次回だけ。押した回の受付を締め切ったら、リンクのページにも出さない。"""
         with mock.patch('home.tea.timezone.now', return_value=self.at(2026, 12, 5, 19, 0)):
             self.client.post(self.url)
-        with mock.patch('home.tea.timezone.now', return_value=self.at(2026, 12, 19, 9, 50)):
+            self.assertContains(self.client.get(reverse('home:tea_sent')), MEET)
+        with mock.patch('home.tea.timezone.now', return_value=self.at(2026, 12, 14, 12, 0)):
             page = self.client.get(reverse('home:tea_sent')).content.decode()
-        self.assertIn(MEET, page)
-        self.assertIn('2026年12月19日', page)
+        self.assertNotIn(MEET, page)
+        self.assertIn('2027年1月2日', page)
 
     def test_link_page_without_pressing_does_not_show_the_link(self):
         response = self.client.get(reverse('home:tea_sent'))
@@ -971,7 +972,7 @@ class TeaTests(TestCase):
         self.client.post(self.url)
         response = self.client.get(reverse('home:tea_sent'))
         self.assertNotContains(response, '<form')
-        self.assertNotContains(response, 'data-tea-open')
+        self.assertNotContains(response, 'tea-open')
 
     @override_settings(TEA_MEET_URLS={})
     def test_not_ready_without_the_link(self):

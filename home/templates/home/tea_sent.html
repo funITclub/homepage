@@ -9,12 +9,12 @@
 {% block contents %}
 <div class="container tea-page">
 
-    {# 「参加を希望する」を押したあとのページ（views.TeaSentView）。もうリンクを出しているので「参加を希望する」は置かない #}
+    {# 「参加」を押したあとのページ（views.TeaSentView）。もうリンクを出しているので「参加」は置かない #}
     <section class="section">
         {% if meet_url %}
         <h2 class="join-heading">お茶会の参加リンク</h2>
         <p class="tea-lead">
-            参加希望をありがとうございます。運営にお知らせしました。
+            参加希望を受け付けました。ありがとうございます。
             時間になったら、下のリンクから Google Meet に入ってください。
         </p>
 
@@ -26,13 +26,13 @@
         </dl>
 
         <p class="tea-help">
-            Meet には大学の Google アカウントで入ってください。
-            リンクはこの回（{{ next_session }}）だけのものです。ほかの回に参加するときは、その回の前にお茶会のページからもう一度どうぞ。
+            <strong>このリンクを控えておいてください。</strong>受付を締め切ると（開催日の 1 週間前）、このページには出なくなります。<br>
+            Meet には大学の Google アカウントで入ってください。リンクはこの回（{{ next_session }}）だけのものです。
         </p>
         {% else %}
         <h2 class="join-heading">お茶会</h2>
         <p class="tea-lead">
-            参加リンクは、お茶会のページの「参加する」から表示されます。
+            参加リンクは、お茶会のページの「参加」から表示されます。
         </p>
 
         <dl class="tea-info card">

@@ -20,7 +20,6 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
-from django.utils.dateparse import parse_datetime
 from django.utils.decorators import method_decorator
 from django.views.generic import FormView, TemplateView
 
@@ -441,16 +440,16 @@ class JoinDoneView(NavMixin, TemplateView):
         return context
 
 
-#: 「参加を希望する」を押した回（開始日時の ISO 形式）をセッションに持つキー。
+#: 「参加」を押した回（開始日時の ISO 形式）をセッションに持つキー。
 #: /tea/sent/ はこれがあって、しかも次回と同じ回のときだけ Meet のリンクを出す。
 TEA_SESSION_KEY = 'tea_session'
 
 
 @method_decorator(login_not_required, name='dispatch')
 class TeaView(NavMixin, TemplateView):
-    """お茶会。日時と内容を案内し、「参加する」のポップアップの「参加を希望する」で、
-    その回の参加希望を 1 つ数えて（home.tea.wish_action。運営はコンソールのトップで見る）、
-    /tea/sent/ で次回の Meet のリンクを出す。
+    """お茶会。日時と内容を案内し、「参加」ボタンで、次回（home.tea.next_session。開催まで 1 週間以上ある、
+    最短の回）の参加希望を 1 つ数えて（home.tea.wish_action。運営はコンソールのトップで見る）、
+    /tea/sent/ でその回の Meet のリンクを出す。参加できるのは次回だけ。
 
     アドレスは受け取らない（2026-12-14 に、メールでリンクを送る形から変えた）。
     学外の人を止めるのは Meet の側（大学のアカウントで主催し、学内の人だけが入れる設定）。
@@ -488,27 +487,24 @@ class TeaView(NavMixin, TemplateView):
 
 @method_decorator(login_not_required, name='dispatch')
 class TeaSentView(NavMixin, TemplateView):
-    """「参加を希望する」を押したあとのページ。次回の Meet のリンクを出す。
+    """「参加」を押したあとのページ。次回の Meet のリンクを出す。
 
-    リンクを出すのは、押した回（セッションの TEA_SESSION_KEY）がまだ終わっていないときだけ。
-    受付を締め切ったあと（開催まで 1 週間を切ったあと）も、押した人には開催までリンクを出す。
-    押さずに直接開いたときや、その回が終わったときは、お茶会のページへ案内する。
-    このページに「参加を希望する」は置かない（もうリンクを出しているので要らない）。
+    リンクを出すのは、押した回（セッションの TEA_SESSION_KEY）が今の次回のときだけ。
+    参加できるのは次回だけなので、その回の受付を締め切ったあと（開催まで 1 週間を切ったあと）は出さない
+    （押したときに控えてもらう）。押さずに直接開いたときも出さず、お茶会のページへ案内する。
+    このページに「参加」は置かない（もうリンクを出しているので要らない）。
     """
 
     template_name = 'home/tea_sent.html'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        start = tea.next_session()
         context['schedule'] = tea.schedule_text()
-        pressed = parse_datetime(self.request.session.get(TEA_SESSION_KEY) or '')
-        if pressed and not tea.has_ended(pressed):
-            # 押した回のリンク
-            context['next_session'] = tea.format_session(pressed)
-            context['meet_url'] = tea.meet_url_for(pressed)
-        else:
-            # 受け付けている次回だけを出す（その次は載せない）
-            context['next_session'] = tea.format_session(tea.next_session())
+        # 受け付けている次回だけを出す（その次は載せない）
+        context['next_session'] = tea.format_session(start)
+        if self.request.session.get(TEA_SESSION_KEY) == start.isoformat():
+            context['meet_url'] = tea.meet_url_for(start)
         return context
 
 

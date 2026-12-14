@@ -9,8 +9,8 @@
 <div class="container tea-page">
 
     {% comment %}
-    興味を持った学生向けのお茶会。日時・場所・内容を出し、「参加する」のポップアップの
-    「参加を希望する」で運営に知らせて、/tea/sent/ で次回の Meet のリンクを出す（views.TeaView）。
+    興味を持った学生向けのお茶会。日時・場所・内容を出し、「参加」ボタンで次回（最短の有効な回）の
+    参加希望を数えて、/tea/sent/ でその回の Meet のリンクを出す（views.TeaView）。
     アドレスは受け取らない。このページには Meet のリンクを出さない。
     {% endcomment %}
     <section class="section">
@@ -32,49 +32,20 @@
         </dl>
 
         {% if ready %}
-        <button class="btn btn-lg tea-open" type="button" data-tea-open>参加する <i class="fas fa-arrow-right ms-1"></i></button>
-        <p class="tea-help">押すと、次回の Meet の参加リンクが表示されます。参加の受付は、開催日の {{ lead_days }} 日前までです。</p>
+        {# 押すと参加希望を数え、次回の Meet のリンクのページへ進む。入力欄は置かない（個人情報を受け取らない） #}
+        <form class="tea-form" method="post" action="{% url 'home:tea' %}">
+            {% csrf_token %}
+            <button class="btn btn-lg tea-open" type="submit">参加 <i class="fas fa-arrow-right ms-1"></i></button>
+        </form>
+        <p class="tea-help">
+            押すと、次回の Google Meet の参加リンクが表示されます。お名前やメールアドレスの入力は要りません。<br>
+            参加の受付は、開催日の {{ lead_days }} 日前までです。Meet には大学の Google アカウントで入ってください。
+        </p>
         {% else %}
         <p class="tea-help">参加の受付は準備中です。</p>
         {% endif %}
     </section>
 
-    {% if ready %}
-    {# 参加のポップアップ。「参加を希望する」で運営に知らせ、次回の Meet のリンクのページへ進む #}
-    <dialog class="tea-dialog" id="tea-dialog" aria-labelledby="tea-dialog-title">
-        <form method="post" action="{% url 'home:tea' %}">
-            {% csrf_token %}
-            <h2 class="tea-dialog-title" id="tea-dialog-title">お茶会に参加する</h2>
-            <p class="tea-dialog-lead">
-                「参加を希望する」を押すと、運営に参加希望をお知らせし、次回の Google Meet の参加リンクを表示します。
-            </p>
-            <p class="form-help">
-                Meet には大学の Google アカウントで入ってください。お名前やメールアドレスの入力は要りません。
-            </p>
-
-            <div class="form-actions">
-                <button class="btn btn-lg" type="submit" data-tea-submit>参加を希望する <i class="fas fa-arrow-right ms-1"></i></button>
-                <button class="btn btn-ghost" type="button" data-tea-close>キャンセル</button>
-            </div>
-        </form>
-    </dialog>
-    {% endif %}
 
 </div>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-(function () {
-    var dialog = document.getElementById('tea-dialog');
-    if (!dialog || !dialog.showModal) { return; }
-    var open = function () { dialog.showModal(); dialog.querySelector('[data-tea-submit]').focus(); };
-    document.querySelectorAll('[data-tea-open]').forEach(function (button) {
-        button.addEventListener('click', open);
-    });
-    dialog.querySelectorAll('[data-tea-close]').forEach(function (button) {
-        button.addEventListener('click', function () { dialog.close(); });
-    });
-})();
-</script>
 {% endblock %}
