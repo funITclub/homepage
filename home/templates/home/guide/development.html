@@ -236,12 +236,12 @@
             <h3 class="gd-sub">起票する</h3>
             <ol class="gd-steps">
                 <li>
-                    <strong>「GitHub で新しいチケット」</strong>
-                    <span>活動ページから。フォームを選んで書く</span>
+                    <strong>WG のリポジトリを開く</strong>
+                    <span><code>github.com/funITclub/wg-&lt;名前&gt;</code>。活動ページのチケットの番号からでも行ける</span>
                 </li>
                 <li>
                     <strong>Issues → New issue</strong>
-                    <span>リポジトリからでも同じフォームが開く</span>
+                    <span>フォームを選んで書く</span>
                 </li>
                 <li>
                     <strong>ボードからは Create new issue</strong>
@@ -267,6 +267,49 @@
             </ol>
         </div>
     </div>
+    <p class="gd-note">リポジトリとボードへのボタンは活動ページに無い。活動ページのチケットの番号 → GitHub の Issue を開き、上のリポジトリ名でリポジトリ、右の「Projects」でボードへ行く。</p>
+</section>
+
+<section class="gd-sec" id="issue-pr">
+    <p class="gd-label">// 03　活動ページ</p>
+    <h2>チケットと PR をつなぐ</h2>
+    <div class="gd-grid gd-grid-2">
+        <div>
+            <h3 class="gd-sub">Issue からブランチを作る</h3>
+            <ol class="gd-steps">
+                <li>
+                    <strong>Issue の「Development」</strong>
+                    <span>右の欄の「Create a branch」→「Create branch」</span>
+                </li>
+                <li>
+                    <strong>VS Code でそのブランチに切り替える</strong>
+                    <span>「ソース管理」→「…」→「プル」のあと、左下の main から選ぶ</span>
+                </li>
+                <li>
+                    <strong>いつもどおり PR を出してマージ</strong>
+                    <span>PR は Issue に結び付き、マージで Issue が閉じる</span>
+                </li>
+            </ol>
+        </div>
+        <div>
+            <h3 class="gd-sub">自分でつなぐ</h3>
+            <ol class="gd-steps">
+                <li>
+                    <strong>PR の本文に <code>Closes #番号</code></strong>
+                    <span>マージでその Issue が閉じる</span>
+                </li>
+                <li>
+                    <strong>活動ページの「PR」タブに出る</strong>
+                    <span>チケットの詳細には「このチケットを閉じる PR」が出る</span>
+                </li>
+                <li>
+                    <strong>1 チケットに PR は 1 本</strong>
+                    <span>最初のマージで Issue が閉じるため。大きい作業は子チケットに分け、子ごとに 1 本</span>
+                </li>
+            </ol>
+        </div>
+    </div>
+    <p class="gd-note">どうしても 1 つのチケットに PR を何本も出すときは、途中の PR に <code>Refs #番号</code>、最後の PR だけに <code>Closes #番号</code> と書く。間違えやすいので、子チケットに分けるほうがよい。</p>
 </section>
 
 <section class="gd-sec" id="wbs">
@@ -282,7 +325,7 @@
                 </li>
                 <li>
                     <strong>ボードのタブ「WBS」</strong>
-                    <span>親ごとに子がまとまり、進み具合が出る</span>
+                    <span>親ごとに子がまとまり、進み具合が出る。活動ページの「WBS」も同じ</span>
                 </li>
                 <li>
                     <strong>子にも開始日と期日を入れる</strong>
