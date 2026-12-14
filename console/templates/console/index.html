@@ -12,6 +12,25 @@
             サイトの様子を見る画面です。掲載内容の編集は編集画面（/edit/）で行います。
         </p>
 
+        {% comment %}
+        いちばん上：お茶会の参加希望（運営がいちばん知りたいこと）。受付中の回と、締め切ってまだ開いていない回を
+        1 枚にまとめる。誰が押したかは分からない。開く先は無い。
+        {% endcomment %}
+        <div class="card menu-card tea-wishes">
+            <span class="menu-label">// お茶会の参加希望</span>
+            <span class="menu-count">{{ tea.accepting.count }}<small> 人（受付中の回）</small></span>
+            <table class="tea-wishes-table">
+                {% for row in tea.rows %}
+                <tr{% if row.closed %} class="is-closed"{% endif %}>
+                    <th>{% if row.closed %}受付終了{% else %}受付中{% endif %}</th>
+                    <td>{{ row.session }}</td>
+                    <td class="tea-wishes-n">{{ row.count }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+            <span class="menu-desc">「参加」を押した数（同じブラウザの押し直しと、ログイン中の運営は数えない）。受付は開催の 1 週間前まで。誰が来るかは当日の Meet で分かります。</span>
+        </div>
+
         <a class="card visitors-hero" href="{% url 'console:pageviews' %}">
             <span class="visitors-label">// 今日の訪問者数</span>
             <span class="visitors-count">{{ today_visitors }}<small> 人</small></span>
@@ -32,24 +51,6 @@
                 <span class="menu-desc">攻撃用のパス探し・人のふりをしたロボット・スキャナーなど。アクセス元（IP・User-Agent）の一覧を見られます。</span>
             </a>
 
-        </div>
-
-        {# 2 段目：お茶会の参加希望。受付中の回と、締め切ってまだ開いていない回を 1 枚にまとめる。誰が押したかは分からない #}
-        <div class="grid-3 console-row">
-            <div class="card menu-card tea-wishes">
-                <span class="menu-label">// お茶会の参加希望</span>
-                <span class="menu-count">{{ tea.accepting.count }}</span>
-                <table class="tea-wishes-table">
-                    {% for row in tea.rows %}
-                    <tr{% if row.closed %} class="is-closed"{% endif %}>
-                        <th>{% if row.closed %}受付終了{% else %}受付中{% endif %}</th>
-                        <td>{{ row.session }}</td>
-                        <td class="tea-wishes-n">{{ row.count }}</td>
-                    </tr>
-                    {% endfor %}
-                </table>
-                <span class="menu-desc">「参加」を押した数（同じブラウザの押し直しと、ログイン中の運営は数えない）。受付は開催の 1 週間前まで。誰が来るかは当日の Meet で分かります。</span>
-            </div>
         </div>
 
     </section>

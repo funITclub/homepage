@@ -930,8 +930,9 @@ class TeaTests(TestCase):
             self.client.force_login(User.objects.create_user('staff', password='x'))
             html = self.client.get(reverse('console:index')).content.decode()
         self.assertEqual(html.count('// お茶会の参加希望'), 1)
-        # 2 段目（会員数などの段とは別の段）に置く
-        self.assertIn('<div class="grid-3 console-row">\n            <div class="card menu-card tea-wishes">', html)
+        # いちばん上（今日の訪問者数より前）に置く
+        self.assertLess(html.index('tea-wishes'), html.index('visitors-hero'))
+        self.assertNotIn('{#', html)
         return html.split('// お茶会の参加希望')[1].split('</div>')[0]
 
     def test_console_shows_the_next_sessions_wishes(self):
@@ -939,7 +940,7 @@ class TeaTests(TestCase):
             self.client.post(self.url)
             Client().post(self.url)
         card = self.console_card(self.at(2026, 12, 5, 19, 0))
-        self.assertIn('<span class="menu-count">2</span>', card)
+        self.assertIn('<span class="menu-count">2<small>', card)
         self.assertIn('<th>受付中</th>', card)
         self.assertIn('2026年12月19日（土）10:00〜10:30', card)
         self.assertNotIn('受付終了', card)
@@ -949,7 +950,7 @@ class TeaTests(TestCase):
             self.client.post(self.url)
         card = self.console_card(self.at(2026, 12, 14, 12, 0))
         # 大きい数字は受付中の回（1/2）の数
-        self.assertIn('<span class="menu-count">0</span>', card)
+        self.assertIn('<span class="menu-count">0<small>', card)
         closed = card.split('<tr class="is-closed">')[1].split('</tr>')[0]
         self.assertIn('受付終了', closed)
         self.assertIn('2026年12月19日', closed)

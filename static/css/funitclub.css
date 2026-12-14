@@ -1882,10 +1882,11 @@ main.page-white {
     color: var(--ink-2);
 }
 
-/* 運営コンソールの 2 段目（お茶会の参加希望） */
+/* 運営コンソールのいちばん上（お茶会の参加希望）。横いっぱいに置く */
 
-.console-row {
-    margin-top: 24px;
+.tea-wishes {
+    margin-bottom: 24px;
+    padding: 24px 32px;
 }
 
 /* 開く先の無いカードなので、触れても枠を出さない */
@@ -1893,8 +1894,15 @@ main.page-white {
     outline: none;
 }
 
+.tea-wishes .menu-count small {
+    font-size: .85rem;
+    font-weight: 400;
+    color: var(--ink-2);
+}
+
 .tea-wishes-table {
     width: 100%;
+    max-width: 30rem;
     font-size: .8rem;
     color: var(--ink);
 }
