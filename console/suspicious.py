@@ -7,7 +7,8 @@
 #   名乗っているスキャナー  … User-Agent でスキャナー・チェッカー・道具を名乗っている（検索エンジンは除く）
 #   遮断中の IP             … 遮断リスト（home.BlockedIp）の IP からのアクセス
 #   参加フォームの連続送信  … 参加フォームの連続送信で遮断した
-#   執拗なので自動で遮断    … 上の3つ（攻撃用のパス・人のふり・スキャナー）が同じ IP から続いたので遮断した
+#   執拗なので自動で遮断    … 攻撃用のパス・スキャナーが同じ IP から続いたので遮断した
+#                             （人のふりは数えない。人違いがありうる。SuspiciousAccess.WATCHED）
 #
 # 執拗な IP は自動で遮断する（home.BlockedIp。期間・解除・除外は参加フォームの遮断と同じ）。
 #   settings.SUSPICIOUS_BLOCK_RULES        … 3つを合わせて数える（緩め）
@@ -150,8 +151,7 @@ def block_if_persistent(ip):
     基準は2組。3種類を合わせた SUSPICIOUS_BLOCK_RULES と、攻撃用のパス探しだけの
     SUSPICIOUS_PROBE_BLOCK_RULES（こちらが厳しい）。
 
-    件数は、その IP のいちばん新しい記録から数えて (秒) さかのぼった分。人のふりをしたロボットは
-    30 分遅れて記録されるので、今の時刻からではなく記録の時刻で数える。
+    件数は、その IP のいちばん新しい記録から数えて (秒) さかのぼった分。
     """
     if not ip or not settings.IP_BLOCK_ENABLED or ip in settings.IP_BLOCK_EXEMPT or is_internal(ip):
         return False
@@ -233,7 +233,10 @@ def beacon_arrived(nonce):
 
 
 def sweep_pending(now=None):
-    """PENDING_SECONDS を過ぎても知らせが来なかった控えを、「人のふりをしたロボット」に移す。"""
+    """PENDING_SECONDS を過ぎても知らせが来なかった控えを、「人のふりをしたロボット」に移す。
+
+    一覧に残すだけで、遮断には数えない（SuspiciousAccess.WATCHED）。
+    """
     now = now or timezone.now()
     stale = PendingView.objects.filter(created_at__lt=now - timedelta(seconds=PENDING_SECONDS))
     rows = list(stale.values('created_at', 'ip', 'user_agent', 'path', 'size'))
@@ -242,8 +245,6 @@ def sweep_pending(now=None):
         SuspiciousAccess(kind=SuspiciousAccess.FAKE_BROWSER, method='GET', status=200, **row) for row in rows
     ])
     stale.delete()
-    for ip in {row['ip'] for row in rows if row['ip']}:
-        block_if_persistent(ip)
     return len(rows)
 
 

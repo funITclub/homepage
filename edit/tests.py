@@ -321,6 +321,15 @@ class LoginSuccessWarningTests(TestCase):
         notice, = mail.outbox
         self.assertIn('不審なアクセス（攻撃用のパス探しなど）が1件', notice.body)
 
+    def test_fake_browsers_do_not_count(self):
+        """人のふりは人違いがありうる（構内の回線で誰かが裏のタブを開いただけ、など）ので知らせない。"""
+        from console.models import SuspiciousAccess
+        from django.utils import timezone
+        for _ in range(5):
+            SuspiciousAccess.objects.create(created_at=timezone.now(), kind='fake_browser', ip='20.30.40.90')
+        self.login()
+        self.assertEqual(len(mail.outbox), 0)
+
     def test_ordinary_login_is_quiet(self):
         self.login('wrong-password')
         self.login()

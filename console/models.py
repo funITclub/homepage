@@ -150,8 +150,10 @@ class SuspiciousAccess(models.Model):
         AUTO_BLOCK: '執拗なので自動で遮断',
     }
 
-    #: 執拗かどうかを数える種類（自動遮断の対象）
-    WATCHED = (PROBE, FAKE_BROWSER, SCANNER)
+    #: 執拗かどうかを数える種類（自動遮断と、ログイン成功の知らせの対象）。
+    #: 人のふりは入れない。裏のタブで開いて見なかった・JavaScript を切っている人も入るので、
+    #: 人違いで遮断・通知しうる。記録が 30 分遅れるので、遮断しても守りにはほとんど効かない
+    WATCHED = (PROBE, SCANNER)
 
     #: 残す日数
     KEEP_DAYS = 30
