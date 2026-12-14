@@ -78,6 +78,19 @@
         {# 申し込みはボタンだけを直接置く #}
         <div class="join-side">
             <a class="btn btn-lg" href="{% url 'home:join_apply' %}">参加を申し込む <i class="fas fa-arrow-right ms-1"></i></a>
+            {% comment %}
+            申し込んだあとに起きること。完了ページ（join_done.html の done-steps）と同じ事実なので、片方だけ直さない。
+            {% endcomment %}
+            <ul class="join-next">
+                {% if classroom_invite %}
+                <li>申し込むと、大学のメールアドレスに Google Classroom からクラブのクラスへの招待が届きます。「参加」を押すとクラスに入ります。</li>
+                {% if club_chat %}
+                <li>Google Chat のお知らせのスペースにも、そのまま入ります。</li>
+                {% endif %}
+                {% else %}
+                <li>申し込むと、控えのメールが届きます。担当者から 7日以内にご案内します。</li>
+                {% endif %}
+            </ul>
         </div>
 
     </section>

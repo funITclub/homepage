@@ -789,6 +789,16 @@ a:hover {
     align-self: center;
 }
 
+/* 申し込みボタンの下の「申し込んだあとに起きること」 */
+.join-page .join-next {
+    max-width: 22rem;
+    margin: 12px 0 0;
+    padding-left: 1.2em;
+    font-size: .8rem;
+    line-height: 1.8;
+    color: var(--ink-2);
+}
+
 /* お問い合わせはページの最下部。参加の案内のすぐ下に続ける */
 .join-page .join-contact {
     padding: 0 0 44px;

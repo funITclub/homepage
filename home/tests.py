@@ -741,6 +741,35 @@ class JoinPageAboutTests(TestCase):
     def test_template_comments_are_not_shown(self):
         self.assertNotContains(self.client.get(self.url), '{%')
 
+    def next_steps(self):
+        html = self.client.get(self.url).content.decode()
+        side = html.split('<div class="join-side">')[1].split('</div>')[0]
+        return side.split('<ul class="join-next">')[1].split('</ul>')[0]
+
+    @override_settings(**CLUB_CHAT)
+    def test_join_page_tells_what_happens_next(self):
+        """申し込みボタンの下に、申し込んだあとに起きること（完了ページと同じ事実）を出す。"""
+        steps = self.next_steps()
+        self.assertEqual(steps.count('<li>'), 2)
+        self.assertIn('Google Classroom からクラブのクラスへの招待が届きます', steps)
+        self.assertIn('お知らせのスペースにも、そのまま入ります', steps)
+        done = self.client.get(reverse('home:join_apply_done')).content.decode()
+        self.assertIn('クラブのクラスへの招待', done)
+        self.assertIn('お知らせのスペース', done)
+
+    @override_settings(**INVITE)
+    def test_without_the_chat_space_only_the_invite_is_told(self):
+        steps = self.next_steps()
+        self.assertEqual(steps.count('<li>'), 1)
+        self.assertNotIn('Chat', steps)
+
+    @override_settings(**NO_INVITE)
+    def test_without_the_invite_the_staff_contacts_within_7_days(self):
+        steps = self.next_steps()
+        self.assertEqual(steps.count('<li>'), 1)
+        self.assertIn('担当者から 7日以内', steps)
+        self.assertNotIn('招待', steps)
+
 
 MEET = 'https://meet.google.com/abc-defg-hij'
 
