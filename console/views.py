@@ -215,6 +215,25 @@ def today_summary(day):
     }
 
 
+def tea_wishes():
+    """これからのお茶会の回と参加希望の数（/tea/ の「参加」。同じブラウザの同じ回は 1 つ）。
+
+    受付中の次回（開催まで 1 週間以上）と、それより前の、受付を締め切ってまだ開いていない回を早い順に。
+    コンソールのトップでは 1 枚のカードにまとめ、2 段目に置く。
+    """
+    from home import tea
+
+    accepting = tea.next_session()
+    rows = []
+    for start in tea.upcoming_sessions(count=3):
+        rows.append({'session': tea.format_session(start), 'count': tea.wishes_for(start),
+                     'closed': start != accepting})
+        if start == accepting:
+            break
+    # 受付中の回はいつも最後
+    return {'rows': rows, 'accepting': rows[-1]}
+
+
 class IndexView(ConsoleMixin, TemplateView):
     """コンソールのメニュー。"""
 
@@ -225,6 +244,7 @@ class IndexView(ConsoleMixin, TemplateView):
         context['today_visitors'] = DailyVisitors.on(timezone.localdate())
         context['members'] = members.summary()
         context['suspicious_today'] = suspicious_today()
+        context['tea'] = tea_wishes()
         return context
 
 

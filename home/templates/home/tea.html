@@ -9,9 +9,9 @@
 <div class="container tea-page">
 
     {% comment %}
-    興味を持った学生向けのお茶会。日時・場所・内容を出し、「参加する」のポップアップで
-    大学のアドレスを受け取って、Meet のリンクをメールで送り、運営にも知らせる（views.TeaView）。
-    Meet のリンクはページに出さない。
+    興味を持った学生向けのお茶会。日時・場所・内容を出し、「参加」ボタンで次回（最短の有効な回）の
+    参加希望を数えて、/tea/sent/ でその回の Meet のリンクを出す（views.TeaView）。
+    アドレスは受け取らない。このページには Meet のリンクを出さない。
     {% endcomment %}
     <section class="section">
         <h2 class="join-heading">お茶会</h2>
@@ -32,71 +32,21 @@
         </dl>
 
         {% if ready %}
-        <button class="btn btn-lg tea-open" type="button" data-tea-open>参加する <i class="fas fa-arrow-right ms-1"></i></button>
-        <p class="tea-help">大学のメールアドレスに、Meet の参加リンクをお送りします。</p>
+        {# 押すと参加希望を数え、次回の Meet のリンクのページへ進む。入力欄は置かない（個人情報を受け取らない） #}
+        <form class="tea-form" method="post" action="{% url 'home:tea' %}">
+            {% csrf_token %}
+            <button class="btn btn-lg tea-open" type="submit">参加 <i class="fas fa-arrow-right ms-1"></i></button>
+        </form>
+        <p class="tea-help">
+            押すと、次回の Google Meet の参加リンクが表示されます。お名前やメールアドレスの入力は要りません。<br>
+            参加の受付は、開催日の {{ lead_days }} 日前までです。Meet には大学の Google アカウントで入ってください。<br>
+            <strong>学外の方は参加できません。</strong>
+        </p>
         {% else %}
         <p class="tea-help">参加の受付は準備中です。</p>
         {% endif %}
     </section>
 
-    {% if ready %}
-    {# 参加のポップアップ。大学のアドレスを入れて「送る」で、Meet のリンクをメールで送る（運営にも知らせる） #}
-    <dialog class="tea-dialog" id="tea-dialog" aria-labelledby="tea-dialog-title"{% if open_dialog %} data-open{% endif %}>
-        <form method="post" action="{% url 'home:tea' %}" novalidate>
-            {% csrf_token %}
-            <h2 class="tea-dialog-title" id="tea-dialog-title">お茶会に参加する</h2>
-            <p class="tea-dialog-lead">入力したアドレスに、Meet の参加リンクと日時をメールでお送りします。</p>
-
-            {% if form.non_field_errors %}
-            <ul class="form-errors">
-                {% for error in form.non_field_errors %}
-                <li>{{ error }}</li>
-                {% endfor %}
-            </ul>
-            {% endif %}
-
-            {% with field=form.email %}
-            <div class="form-row">
-                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-                {% if field.help_text %}<p class="form-help">{{ field.help_text }}</p>{% endif %}
-                {% if field.errors %}
-                <ul class="form-errors">
-                    {% for error in field.errors %}
-                    <li>{{ error }}</li>
-                    {% endfor %}
-                </ul>
-                {% endif %}
-            </div>
-            {% endwith %}
-
-            <p class="form-help">メールアドレスはデータベースに保存せず、リンクを送ることと、参加希望を運営に知らせることだけに使います。</p>
-
-            <div class="form-actions">
-                <button class="btn btn-lg" type="submit">送る <i class="fas fa-arrow-right ms-1"></i></button>
-                <button class="btn btn-ghost" type="button" data-tea-close>キャンセル</button>
-            </div>
-        </form>
-    </dialog>
-    {% endif %}
 
 </div>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-(function () {
-    var dialog = document.getElementById('tea-dialog');
-    if (!dialog || !dialog.showModal) { return; }
-    var open = function () { dialog.showModal(); dialog.querySelector('input[type="email"]').focus(); };
-    document.querySelectorAll('[data-tea-open]').forEach(function (button) {
-        button.addEventListener('click', open);
-    });
-    dialog.querySelectorAll('[data-tea-close]').forEach(function (button) {
-        button.addEventListener('click', function () { dialog.close(); });
-    });
-    // 入力に誤りがあって出し直したときは、開いたまま見せる
-    if (dialog.hasAttribute('data-open')) { open(); }
-})();
-</script>
 {% endblock %}

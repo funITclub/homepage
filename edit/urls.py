@@ -18,5 +18,6 @@ urlpatterns = [
 
     # 各コンテンツの編集画面
     path('news/', include('news.urls', namespace='news')),
+    path('tea/', views.TeaMeetView.as_view(), name='tea'),
     path('', include('catalog.urls', namespace='catalog')),
 ]

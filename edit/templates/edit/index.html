@@ -35,6 +35,12 @@
                 <span class="menu-desc">成果物ページのカード。公開中の件数が TOP に出ます。</span>
             </a>
 
+            <a class="card menu-card" href="{% url 'edit:tea' %}">
+                <span class="menu-label">// お茶会の Meet</span>
+                <span class="menu-count">{{ tea_meet_count|stringformat:"02d" }}</span>
+                <span class="menu-desc">第1・第3土曜の回の Meet のリンク。受付を締め切った回（開催の 1 週間前から）は変えられません。</span>
+            </a>
+
         </div>
 
     </section>

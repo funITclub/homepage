@@ -866,54 +866,6 @@ a:hover {
     margin-bottom: 10px;
 }
 
-.tea-dialog {
-    width: min(30rem, calc(100vw - 32px));
-    padding: 24px 26px;
-    border: none;
-    border-radius: var(--radius);
-    color: var(--ink-2);
-    box-shadow: 0 8px 32px rgba(0, 30, 60, .35);
-}
-
-.tea-dialog::backdrop {
-    background: rgba(0, 30, 60, .55);
-}
-
-.tea-dialog-title {
-    margin: 0 0 8px;
-    color: var(--ink);
-    font-size: 1.2rem;
-    font-weight: 700;
-}
-
-.tea-dialog-lead {
-    margin: 0 0 16px;
-    font-size: .84rem;
-    line-height: 1.8;
-}
-
-.tea-dialog .form-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 18px;
-}
-
-.tea-dialog .form-actions .btn {
-    flex: 1;
-}
-
-.tea-dialog .btn-lg {
-    background: var(--navy);
-    border-color: var(--navy);
-    color: #FFFFFF;
-}
-
-.tea-dialog .btn-ghost {
-    background: #FFFFFF;
-    border-color: var(--line-ink);
-    color: var(--ink-2);
-}
-
 /* ---------- 作成中 ---------- */
 
 .coming {
@@ -1930,6 +1882,54 @@ main.page-white {
     color: var(--ink-2);
 }
 
+/* 運営コンソールのいちばん上（お茶会の参加希望）。横いっぱいに置く */
+
+.tea-wishes {
+    margin-bottom: 24px;
+    padding: 24px 32px;
+}
+
+/* 開く先の無いカードなので、触れても枠を出さない */
+.tea-wishes:hover {
+    outline: none;
+}
+
+.tea-wishes .menu-count small {
+    font-size: .85rem;
+    font-weight: 400;
+    color: var(--ink-2);
+}
+
+.tea-wishes-table {
+    width: 100%;
+    max-width: 30rem;
+    font-size: .8rem;
+    color: var(--ink);
+}
+
+.tea-wishes-table th,
+.tea-wishes-table td {
+    padding: 3px 0;
+    vertical-align: top;
+}
+
+.tea-wishes-table th {
+    width: 5.5em;
+    font-weight: 700;
+    color: var(--accent-ink);
+}
+
+.tea-wishes-table .tea-wishes-n {
+    font-family: var(--mono);
+    font-weight: 700;
+    text-align: right;
+}
+
+.tea-wishes-table .is-closed th,
+.tea-wishes-table .is-closed td {
+    color: var(--ink-2);
+}
+
 /* 運営コンソールの「今日の訪問者数」。いちばん目立たせる */
 
 .visitors-hero {
@@ -2091,6 +2091,13 @@ a.visitors-hero:hover {
 
 .form-row textarea {
     resize: vertical;
+}
+
+/* 変えられない欄（お茶会の Meet のリンクの、受付を締め切った回など） */
+.form-row input:disabled {
+    color: var(--ink-2);
+    background: #EEF1F4;
+    cursor: not-allowed;
 }
 
 /* スマホでは入力例（placeholder）が欄に収まらず途中で切れるので、入力例だけ小さくする。
